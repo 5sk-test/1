@@ -35,30 +35,45 @@
     }
     .hud-top {
       position: fixed;
-      top: 12px;
-      left: 12px;
-      right: 12px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      justify-content: space-between;
-      align-items: center;
+      top: 10px;
+      left: 10px;
+      right: 10px;
       background: rgba(255, 255, 255, 0.95);
       backdrop-filter: blur(8px);
       padding: 10px 14px;
       border-radius: 16px;
       box-shadow: 0 4px 16px rgba(0,0,0,0.2);
       z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .mission-line {
+      font-size: 13px;
+      font-weight: 700;
+      color: #1e3a8a;
+      background: #eff6ff;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border-left: 4px solid #2563eb;
+      line-height: 1.35;
+    }
+    .hud-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: space-between;
+      align-items: center;
     }
     .badges {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 5px;
     }
     .badge {
-      padding: 5px 10px;
+      padding: 4px 9px;
       border-radius: 999px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
       background: #f3f4f6;
       color: #4b5563;
@@ -75,6 +90,16 @@
       color: #fff;
       border-color: #2563eb;
       animation: pulse 1.2s infinite;
+    }
+    .timer-pill {
+      background: #111827;
+      color: #fbbf24;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 10px;
+      letter-spacing: 0.5px;
     }
     @keyframes pulse {
       0%, 100% { transform: scale(1); }
@@ -146,13 +171,13 @@
       border-radius: 12px;
       font-size: 12px;
       color: #374151;
-      max-width: 230px;
+      max-width: 220px;
       text-align: right;
     }
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(17, 24, 39, 0.75);
+      background: rgba(17, 24, 39, 0.78);
       backdrop-filter: blur(4px);
       display: flex;
       align-items: center;
@@ -275,6 +300,31 @@
       width: 0%;
       transition: width 0.2s;
     }
+    /* Start Screen Overlay */
+    .start-screen {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 60;
+    }
+    .start-screen.hidden { display: none; }
+    .start-card {
+      background: #fff;
+      max-width: 440px;
+      width: 100%;
+      border-radius: 26px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 24px 48px rgba(0,0,0,0.45);
+    }
+    .start-icon { font-size: 52px; margin-bottom: 10px; }
+    .start-card h1 { font-size: 24px; margin-bottom: 12px; color: #111827; }
+    .start-card p { font-size: 16px; line-height: 1.5; color: #374151; margin-bottom: 22px; }
   </style>
 </head>
 <body>
@@ -282,15 +332,33 @@
 <canvas id="gameCanvas"></canvas>
 <div class="crosshair"></div>
 
-<div class="hud-top">
-  <div class="badges">
-    <span class="badge" id="b-math">1. Математика</span>
-    <span class="badge" id="b-potato">2. Картошка</span>
-    <span class="badge" id="b-book">3. Книжка</span>
-    <span class="badge" id="b-brother">4. Брат домой</span>
-    <span class="badge" id="b-router">5. Wi-Fi роутер</span>
+<!-- Стартовое окно с кратким заданием -->
+<div class="start-screen" id="startScreen">
+  <div class="start-card">
+    <div class="start-icon">📡❌</div>
+    <h1>У Максима отключился интернет!</h1>
+    <p>Чтобы включить Wi-Fi роутер, обойди квартиру и выполни все 4 задания на скорость: реши уроки, помой картошку, почитай книжку и приведи брата домой.</p>
+    <button class="btn-primary" style="width:100%; font-size:17px; padding:14px;" id="startGameBtn">Начать и запустить таймер</button>
   </div>
-  <div style="font-weight:700; font-size:14px;" id="progressText">0 / 5 • v3</div>
+</div>
+
+<div class="hud-top">
+  <div class="mission-line">
+    📡 Интернет отключён! Выполни все 4 дела по квартире, чтобы включить Wi-Fi роутер.
+  </div>
+  <div class="hud-row">
+    <div class="badges">
+      <span class="badge" id="b-math">1. Математика</span>
+      <span class="badge" id="b-potato">2. Картошка</span>
+      <span class="badge" id="b-book">3. Книжка</span>
+      <span class="badge" id="b-brother">4. Брат домой</span>
+      <span class="badge" id="b-router">5. Wi-Fi роутер</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span class="timer-pill" id="timerDisplay">⏱ 00:00</span>
+      <span style="font-weight:700; font-size:13px;" id="progressText">0/5</span>
+    </div>
+  </div>
 </div>
 
 <div class="prompt-banner hidden" id="promptBanner">
@@ -308,7 +376,7 @@
     <button class="ctrl-btn" data-key="right">▶</button>
   </div>
   <div class="hint-box">
-    Иди к светящимся предметам в комнатах и нажимай кнопку действия!
+    Иди к цветным предметам в комнатах и нажимай кнопку действия!
   </div>
 </div>
 
@@ -347,6 +415,25 @@ function drawRoundRect(c, x, y, w, h, r) {
   c.closePath();
 }
 
+// Timer logic
+let gameStarted = false;
+let gameFinished = false;
+let startTime = 0;
+let finalTimeStr = "00:00";
+
+function formatTime(ms) {
+  const totalSec = Math.floor(ms / 1000);
+  const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+  const secs = String(totalSec % 60).padStart(2, '0');
+  return `${mins}:${secs}`;
+}
+
+document.getElementById('startGameBtn').addEventListener('click', () => {
+  document.getElementById('startScreen').classList.add('hidden');
+  gameStarted = true;
+  startTime = Date.now();
+});
+
 // 1 = Стена, 0 = Пол
 const map = [
   [1,1,1,1,1,1,1,1,1,1,1,1],
@@ -372,7 +459,7 @@ const stations = [
 const player = {
   x: 4.5,
   y: 2.5,
-  angle: Math.PI, // Смотрит прямо на стол с математикой при старте!
+  angle: Math.PI,
   speed: 0.065,
   rotSpeed: 0.045
 };
@@ -388,6 +475,7 @@ const state = {
 const keys = { up: false, down: false, left: false, right: false };
 
 window.addEventListener('keydown', e => {
+  if (!gameStarted) return;
   if (e.key === 'w' || e.key === 'W' || e.key === 'ц' || e.key === 'Ц' || e.key === 'ArrowUp') keys.up = true;
   if (e.key === 's' || e.key === 'S' || e.key === 'ы' || e.key === 'Ы' || e.key === 'ArrowDown') keys.down = true;
   if (e.key === 'a' || e.key === 'A' || e.key === 'ф' || e.key === 'Ф' || e.key === 'ArrowLeft') keys.left = true;
@@ -402,7 +490,7 @@ window.addEventListener('keyup', e => {
 
 document.querySelectorAll('.ctrl-btn').forEach(btn => {
   const k = btn.dataset.key;
-  const start = (e) => { e.preventDefault(); keys[k] = true; };
+  const start = (e) => { e.preventDefault(); if (gameStarted) keys[k] = true; };
   const end = (e) => { e.preventDefault(); keys[k] = false; };
   btn.addEventListener('touchstart', start);
   btn.addEventListener('touchend', end);
@@ -413,10 +501,10 @@ document.querySelectorAll('.ctrl-btn').forEach(btn => {
 
 let lastTouchX = null;
 canvas.addEventListener('touchstart', e => {
-  if (e.touches.length > 0) lastTouchX = e.touches[0].clientX;
+  if (gameStarted && e.touches.length > 0) lastTouchX = e.touches[0].clientX;
 });
 canvas.addEventListener('touchmove', e => {
-  if (e.touches.length > 0 && lastTouchX !== null) {
+  if (gameStarted && e.touches.length > 0 && lastTouchX !== null) {
     const dx = e.touches[0].clientX - lastTouchX;
     player.angle += dx * 0.0055;
     lastTouchX = e.touches[0].clientX;
@@ -425,9 +513,9 @@ canvas.addEventListener('touchmove', e => {
 canvas.addEventListener('touchend', () => { lastTouchX = null; });
 
 let isDragging = false;
-canvas.addEventListener('mousedown', e => { isDragging = true; lastTouchX = e.clientX; });
+canvas.addEventListener('mousedown', e => { if (gameStarted) { isDragging = true; lastTouchX = e.clientX; } });
 window.addEventListener('mousemove', e => {
-  if (isDragging && lastTouchX !== null) {
+  if (gameStarted && isDragging && lastTouchX !== null) {
     const dx = e.clientX - lastTouchX;
     player.angle += dx * 0.004;
     lastTouchX = e.clientX;
@@ -466,10 +554,11 @@ function updateHUD() {
   if (allFour && !state.router) {
     document.getElementById('b-router').classList.add('ready');
   }
-  document.getElementById('progressText').textContent = `${count} / 5 • v3`;
+  document.getElementById('progressText').textContent = `${count}/5`;
 }
 
 function checkProximity() {
+  if (!gameStarted) return;
   let found = null;
   let minDist = 1.75;
   for (const st of stations) {
@@ -503,7 +592,7 @@ document.getElementById('interactBtn').addEventListener('click', () => {
 });
 
 canvas.addEventListener('click', () => {
-  if (nearestStation && document.getElementById('modalOverlay').classList.contains('hidden')) {
+  if (gameStarted && nearestStation && document.getElementById('modalOverlay').classList.contains('hidden')) {
     openTask(nearestStation.id);
   }
 });
@@ -679,13 +768,21 @@ function openTask(id) {
       `;
       return;
     }
+    if (!gameFinished) {
+      gameFinished = true;
+      finalTimeStr = formatTime(Date.now() - startTime);
+    }
     state.router = true;
     updateHUD();
     modalBody.innerHTML = `
-      <div style="text-align:center; padding:12px 0;">
-        <div style="font-size:52px; margin-bottom:10px;">📶</div>
+      <div style="text-align:center; padding:10px 0;">
+        <div style="font-size:52px; margin-bottom:8px;">📶🎉</div>
         <h3 style="color:#059669; font-size:22px; margin-bottom:8px;">Интернет включён!</h3>
-        <p style="font-size:16px; line-height:1.5;">Максим выполнил все дела по дому, привёл брата, и роутер загорелся зелёным. Победа!</p>
+        <div style="background:#fef3c7; border:2px solid #f59e0b; border-radius:14px; padding:12px; margin:12px 0; font-size:18px; font-weight:800; color:#92400e;">
+          ⏱ Твоё время: ${finalTimeStr}
+        </div>
+        <p style="font-size:15px; line-height:1.45; margin-bottom:16px;">Максим выполнил все дела по дому, привёл брата, и роутер загорелся зелёным!</p>
+        <button class="btn-primary" style="width:100%;" onclick="location.reload()">Попробовать побить рекорд</button>
       </div>
     `;
   }
@@ -696,19 +793,26 @@ let timeTick = 0;
 function render() {
   timeTick += 0.06;
 
-  if (keys.left) player.angle -= player.rotSpeed;
-  if (keys.right) player.angle += player.rotSpeed;
-  if (keys.up) {
-    const nx = player.x + Math.cos(player.angle) * player.speed;
-    const ny = player.y + Math.sin(player.angle) * player.speed;
-    if (canMove(nx, player.y)) player.x = nx;
-    if (canMove(player.x, ny)) player.y = ny;
+  // Update timer HUD
+  if (gameStarted && !gameFinished) {
+    document.getElementById('timerDisplay').textContent = '⏱ ' + formatTime(Date.now() - startTime);
   }
-  if (keys.down) {
-    const nx = player.x - Math.cos(player.angle) * player.speed;
-    const ny = player.y - Math.sin(player.angle) * player.speed;
-    if (canMove(nx, player.y)) player.x = nx;
-    if (canMove(player.x, ny)) player.y = ny;
+
+  if (gameStarted && !gameFinished) {
+    if (keys.left) player.angle -= player.rotSpeed;
+    if (keys.right) player.angle += player.rotSpeed;
+    if (keys.up) {
+      const nx = player.x + Math.cos(player.angle) * player.speed;
+      const ny = player.y + Math.sin(player.angle) * player.speed;
+      if (canMove(nx, player.y)) player.x = nx;
+      if (canMove(player.x, ny)) player.y = ny;
+    }
+    if (keys.down) {
+      const nx = player.x - Math.cos(player.angle) * player.speed;
+      const ny = player.y - Math.sin(player.angle) * player.speed;
+      if (canMove(nx, player.y)) player.x = nx;
+      if (canMove(player.x, ny)) player.y = ny;
+    }
   }
 
   checkProximity();
@@ -759,7 +863,6 @@ function render() {
     ctx.fillRect(i * stripWidth, top, stripWidth + 1, wallHeight);
   }
 
-  // Наглядные 3D-предметы в комнатах
   const sortedStations = stations.map(st => {
     const dx = st.x - player.x;
     const dy = st.y - player.y;
@@ -784,7 +887,6 @@ function render() {
       const isDone = state[st.id];
       const activeColor = isDone ? '#10b981' : st.color;
 
-      // Тумба / стол в комнате
       const boxW = spriteSize * 0.78;
       const boxH = spriteSize * 0.45;
       ctx.fillStyle = activeColor;
@@ -794,7 +896,6 @@ function render() {
       ctx.strokeStyle = '#ffffff';
       ctx.stroke();
 
-      // Светящийся значок над объектом
       const badgeR = Math.max(12, spriteSize * 0.28);
       const badgeY = centerY - badgeR * 1.1;
       ctx.fillStyle = '#ffffff';
@@ -823,10 +924,10 @@ function render() {
     }
   }
 
-  // Мини-карта в правом верхнем углу
+  // Мини-карта под верхней панелью
   const mmSize = 8;
   const mmX = w - map[0].length * mmSize - 14;
-  const mmY = 66;
+  const mmY = 98;
   ctx.fillStyle = 'rgba(255,255,255,0.92)';
   ctx.fillRect(mmX - 4, mmY - 4, map[0].length * mmSize + 8, map.length * mmSize + 8);
 
