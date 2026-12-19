@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Квест Максима: Вернуть Wi-Fi (3D от первого лица)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #111827;
+      color: #1f2937;
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+    }
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    .crosshair {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 14px;
+      height: 14px;
+      transform: translate(-50%, -50%);
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      border-radius: 50%;
+      pointer-events: none;
+      box-shadow: 0 0 6px rgba(0,0,0,0.6);
+      z-index: 10;
+    }
+    .hud-top {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      padding: 10px 14px;
+      border-radius: 16px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+      z-index: 20;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .badge {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      background: #f3f4f6;
+      color: #4b5563;
+      border: 1px solid #d1d5db;
+      transition: all 0.25s;
+    }
+    .badge.done {
+      background: #059669;
+      color: #fff;
+      border-color: #059669;
+    }
+    .badge.ready {
+      background: #2563eb;
+      color: #fff;
+      border-color: #2563eb;
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    .prompt-banner {
+      position: fixed;
+      bottom: 110px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(17, 24, 39, 0.9);
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+      z-index: 20;
+      max-width: 92vw;
+    }
+    .prompt-banner.hidden { display: none; }
+    .btn-primary {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary:active { transform: scale(0.97); }
+    .controls-bottom {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+      z-index: 20;
+    }
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 52px);
+      grid-template-rows: repeat(2, 52px);
+      gap: 6px;
+      pointer-events: auto;
+    }
+    .ctrl-btn {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(0,0,0,0.15);
+      border-radius: 14px;
+      font-size: 20px;
+      font-weight: 700;
+      color: #111827;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+      cursor: pointer;
+    }
+    .ctrl-btn:active { background: #dbeafe; }
+    .hint-box {
+      background: rgba(255,255,255,0.85);
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      color: #374151;
+      max-width: 200px;
+      text-align: right;
+    }
+    /* Modal styles */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-overlay.hidden { display: none; }
+    .modal-card {
+      background: #fff;
+      width: 100%;
+      max-width: 480px;
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .modal-header h2 { font-size: 20px; }
+    .btn-close {
+      background: #f3f4f6;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill {
+      display: inline-block;
+      background: #eff6ff;
+      color: #1d4ed8;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .math-eq {
+      font-size: 28px;
+      font-weight: 700;
+      margin: 10px 0 16px;
+    }
+    .input-row {
+      display: flex;
+      gap: 10px;
+    }
+    .input-row input {
+      flex: 1;
+      padding: 12px 14px;
+      font-size: 18px;
+      border: 2px solid #d1d5db;
+      border-radius: 12px;
+      outline: none;
+    }
+    .input-row input:focus { border-color: #2563eb; }
+    .feedback {
+      margin-top: 12px;
+      font-weight: 600;
+      font-size: 15px;
+      min-height: 22px;
+    }
+    .potato-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .potato {
+      height: 80px;
+      border-radius: 50% 45% 48% 52%;
+      background: #78350f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .potato:active { transform: scale(0.94); }
+    .book-text {
+      background: #fefce8;
+      border: 1px solid #fde047;
+      padding: 14px;
+      border-radius: 14px;
+      line-height: 1.5;
+      margin-bottom: 14px;
+      font-size: 15px;
+    }
+    .quiz-opt {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      border-radius: 12px;
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .quiz-opt:hover { background: #eff6ff; border-color: #93c5fd; }
+    .escort-track {
+      background: #e5e7eb;
+      height: 24px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 16px 0;
+    }
+    .escort-fill {
+      background: #10b981;
+      height: 100%;
+      width: 0%;
+      transition: width 0.2s;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="gameCanvas"></canvas>
+<div class="crosshair"></div>
+
+<div class="hud-top">
+  <div class="badges">
+    <span class="badge" id="b-math">1. Математика</span>
+    <span class="badge" id="b-potato">2. Картошка</span>
+    <span class="badge" id="b-book">3. Книжка</span>
+    <span class="badge" id="b-brother">4. Брат домой</span>
+    <span class="badge" id="b-router">5. Wi-Fi роутер</span>
+  </div>
+  <div style="font-weight:700; font-size:14px;" id="progressText">0 / 5</div>
+</div>
+
+<div class="prompt-banner hidden" id="promptBanner">
+  <span id="promptLabel">Объект рядом</span>
+  <button class="btn-primary" id="interactBtn">Открыть</button>
+</div>
+
+<div class="controls-bottom">
+  <div class="dpad">
+    <div></div>
+    <button class="ctrl-btn" data-key="up">▲</button>
+    <div></div>
+    <button class="ctrl-btn" data-key="left">◀</button>
+    <button class="ctrl-btn" data-key="down">▼</button>
+    <button class="ctrl-btn" data-key="right">▶</button>
+  </div>
+  <div class="hint-box">
+    Проводи пальцем по экрану, чтобы осматриваться. Подойди к цветному столу/маяку!
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="modalOverlay">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2 id="modalTitle">Задание</h2>
+      <button class="btn-close" id="closeModalBtn">Закрыть</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+// --- 3D Raycasting Engine (Self-contained, offline-ready, smooth on mobile & desktop) ---
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+// Map: 1=Wall, 2=Math Desk, 3=Kitchen Sink (Potatoes), 4=Bookshelf, 5=Front Door (Brother), 6=Wi-Fi Router
+const map = [
+  [1,1,1,1,1,1,1,1,1,1,1,1],
+  [1,0,0,0,0,1,0,0,0,0,3,1],
+  [1,0,2,0,0,1,0,0,0,0,0,1],
+  [1,0,0,0,0,0,0,0,1,1,0,1],
+  [1,1,0,1,1,1,0,0,0,0,0,1],
+  [1,0,0,0,0,0,0,0,0,0,6,1],
+  [1,0,4,0,0,1,0,0,1,0,0,1],
+  [1,0,0,0,0,1,0,0,1,0,0,1],
+  [1,0,0,0,0,0,0,0,0,0,5,1],
+  [1,1,1,1,1,1,1,1,1,1,1,1]
+];
+
+const player = {
+  x: 4.5,
+  y: 5.5,
+  angle: -Math.PI / 4,
+  speed: 0.065,
+  rotSpeed: 0.045
+};
+
+const state = {
+  math: false,
+  potato: false,
+  book: false,
+  brother: false,
+  router: false
+};
+
+const objectsInfo = {
+  2: { id: 'math', name: 'Письменный стол (Уроки)', btn: 'Решить примеры', color: '#3b82f6' },
+  3: { id: 'potato', name: 'Кухонная мойка (Картошка)', btn: 'Помыть картошку', color: '#d97706' },
+  4: { id: 'book', name: 'Книжный шкаф (Чтение)', btn: 'Почитать книгу', color: '#8b5cf6' },
+  5: { id: 'brother', name: 'Входная дверь (Брат во дворе)', btn: 'Сходить за братом', color: '#10b981' },
+  6: { id: 'router', name: 'Wi-Fi Роутер в прихожей', btn: 'Включить интернет', color: '#ef4444' }
+};
+
+const keys = { up: false, down: false, left: false, right: false };
+
+window.addEventListener('keydown', e => {
+  if (e.key === 'w' || e.key === 'W' || e.key === 'ц' || e.key === 'Ц' || e.key === 'ArrowUp') keys.up = true;
+  if (e.key === 's' || e.key === 'S' || e.key === 'ы' || e.key === 'Ы' || e.key === 'ArrowDown') keys.down = true;
+  if (e.key === 'a' || e.key === 'A' || e.key === 'ф' || e.key === 'Ф' || e.key === 'ArrowLeft') keys.left = true;
+  if (e.key === 'd' || e.key === 'D' || e.key === 'в' || e.key === 'В' || e.key === 'ArrowRight') keys.right = true;
+});
+window.addEventListener('keyup', e => {
+  if (e.key === 'w' || e.key === 'W' || e.key === 'ц' || e.key === 'Ц' || e.key === 'ArrowUp') keys.up = false;
+  if (e.key === 's' || e.key === 'S' || e.key === 'ы' || e.key === 'Ы' || e.key === 'ArrowDown') keys.down = false;
+  if (e.key === 'a' || e.key === 'A' || e.key === 'ф' || e.key === 'Ф' || e.key === 'ArrowLeft') keys.left = false;
+  if (e.key === 'd' || e.key === 'D' || e.key === 'в' || e.key === 'В' || e.key === 'ArrowRight') keys.right = false;
+});
+
+document.querySelectorAll('.ctrl-btn').forEach(btn => {
+  const k = btn.dataset.key;
+  const start = (e) => { e.preventDefault(); keys[k] = true; };
+  const end = (e) => { e.preventDefault(); keys[k] = false; };
+  btn.addEventListener('touchstart', start);
+  btn.addEventListener('touchend', end);
+  btn.addEventListener('mousedown', start);
+  btn.addEventListener('mouseup', end);
+  btn.addEventListener('mouseleave', end);
+});
+
+// Touch / mouse drag to look around
+let lastTouchX = null;
+canvas.addEventListener('touchstart', e => {
+  if (e.touches.length > 0) lastTouchX = e.touches[0].clientX;
+});
+canvas.addEventListener('touchmove', e => {
+  if (e.touches.length > 0 && lastTouchX !== null) {
+    const dx = e.touches[0].clientX - lastTouchX;
+    player.angle += dx * 0.0055;
+    lastTouchX = e.touches[0].clientX;
+  }
+});
+canvas.addEventListener('touchend', () => { lastTouchX = null; });
+
+let isDragging = false;
+canvas.addEventListener('mousedown', e => { isDragging = true; lastTouchX = e.clientX; });
+window.addEventListener('mousemove', e => {
+  if (isDragging && lastTouchX !== null) {
+    const dx = e.clientX - lastTouchX;
+    player.angle += dx * 0.004;
+    lastTouchX = e.clientX;
+  }
+});
+window.addEventListener('mouseup', () => { isDragging = false; lastTouchX = null; });
+
+function canMove(nx, ny) {
+  const pad = 0.25;
+  const checks = [
+    [nx - pad, ny - pad], [nx + pad, ny - pad],
+    [nx - pad, ny + pad], [nx + pad, ny + pad]
+  ];
+  for (const [cx, cy] of checks) {
+    const mx = Math.floor(cx);
+    const my = Math.floor(cy);
+    if (my < 0 || my >= map.length || mx < 0 || mx >= map[0].length) return false;
+    if (map[my][mx] !== 0) return false;
+  }
+  return true;
+}
+
+let activeObject = null;
+
+function updateHUD() {
+  let count = 0;
+  for (const key of ['math', 'potato', 'book', 'brother', 'router']) {
+    const el = document.getElementById('b-' + key);
+    if (state[key]) {
+      el.classList.add('done');
+      el.classList.remove('ready');
+      count++;
+    }
+  }
+  const allFour = state.math && state.potato && state.book && state.brother;
+  if (allFour && !state.router) {
+    document.getElementById('b-router').classList.add('ready');
+  }
+  document.getElementById('progressText').textContent = `${count} / 5`;
+}
+
+function checkProximity() {
+  const px = Math.floor(player.x);
+  const py = Math.floor(player.y);
+  let found = null;
+  for (let dy = -1; dy <= 1; dy++) {
+    for (let dx = -1; dx <= 1; dx++) {
+      const cell = map[py + dy]?.[px + dx];
+      if (cell && cell >= 2) {
+        found = cell;
+      }
+    }
+  }
+  activeObject = found;
+  const banner = document.getElementById('promptBanner');
+  if (found && document.getElementById('modalOverlay').classList.contains('hidden')) {
+    const info = objectsInfo[found];
+    document.getElementById('promptLabel').textContent = info.name;
+    document.getElementById('interactBtn').textContent = state[info.id] ? 'Выполнено ✓' : info.btn;
+    banner.classList.remove('hidden');
+  } else {
+    banner.classList.add('hidden');
+  }
+}
+
+// --- Interactive Tasks Logic ---
+const modalOverlay = document.getElementById('modalOverlay');
+const modalTitle = document.getElementById('modalTitle');
+const modalBody = document.getElementById('modalBody');
+
+document.getElementById('closeModalBtn').addEventListener('click', () => {
+  modalOverlay.classList.add('hidden');
+});
+
+document.getElementById('interactBtn').addEventListener('click', () => {
+  if (!activeObject) return;
+  openTask(activeObject);
+});
+
+function openTask(type) {
+  document.getElementById('promptBanner').classList.add('hidden');
+  modalOverlay.classList.remove('hidden');
+
+  if (type === 2) {
+    // MATH NOTEBOOK
+    modalTitle.textContent = 'Тетрадь по математике';
+    if (state.math) {
+      modalBody.innerHTML = '<p style="font-size:16px;color:#059669;font-weight:700;">Все 3 примера уже решены! Отличная работа.</p>';
+      return;
+    }
+    const problems = [
+      { q: '18 + 27 =', a: 45 },
+      { q: '64 − 19 =', a: 45 },
+      { q: '8 × 7 =', a: 56 }
+    ];
+    let step = 0;
+
+    function renderMath() {
+      const cur = problems[step];
+      modalBody.innerHTML = `
+        <div class="pill">Пример ${step + 1} из ${problems.length}</div>
+        <div class="math-eq">${cur.q}</div>
+        <div class="input-row">
+          <input type="number" id="mathInput" placeholder="Введи ответ..." inputmode="numeric" />
+          <button class="btn-primary" id="mathCheckBtn">Проверить</button>
+        </div>
+        <div class="feedback" id="mathFeedback"></div>
+      `;
+      const input = document.getElementById('mathInput');
+      const btn = document.getElementById('mathCheckBtn');
+      const fb = document.getElementById('mathFeedback');
+      input.focus();
+
+      function checkAnswer() {
+        const val = parseInt(input.value.trim(), 10);
+        if (isNaN(val)) {
+          fb.style.color = '#d97706';
+          fb.textContent = 'Введи число в поле ответа!';
+          return;
+        }
+        if (val === cur.a) {
+          fb.style.color = '#059669';
+          fb.textContent = 'Верно! Молодец!';
+          step++;
+          setTimeout(() => {
+            if (step < problems.length) {
+              renderMath();
+            } else {
+              state.math = true;
+              updateHUD();
+              modalBody.innerHTML = '<p style="font-size:18px;color:#059669;font-weight:700;">Уроки сделаны! Тетрадь закрыта.</p>';
+            }
+          }, 600);
+        } else {
+          fb.style.color = '#dc2626';
+          fb.textContent = 'Не совсем так, попробуй посчитать ещё раз!';
+          input.value = '';
+          input.focus();
+        }
+      }
+
+      btn.addEventListener('click', checkAnswer);
+      input.addEventListener('keydown', e => {
+        if (e.key === 'Enter') checkAnswer();
+      });
+    }
+    renderMath();
+  }
+
+  else if (type === 3) {
+    // WASH POTATOES
+    modalTitle.textContent = 'Кухня: Помыть картошку';
+    if (state.potato) {
+      modalBody.innerHTML = '<p style="font-size:16px;color:#059669;font-weight:700;">Вся картошка блестит от чистоты!</p>';
+      return;
+    }
+    const dirt = [3, 3, 3, 3, 3, 3];
+    modalBody.innerHTML = `
+      <p style="margin-bottom:8px;">Нажимай на каждую картофелину 3 раза, чтобы отмыть её от земли:</p>
+      <div class="potato-grid" id="potatoGrid"></div>
+    `;
+    const grid = document.getElementById('potatoGrid');
+    dirt.forEach((d, idx) => {
+      const p = document.createElement('div');
+      p.className = 'potato';
+      p.textContent = 'Грязная';
+      p.addEventListener('click', () => {
+        if (dirt[idx] > 0) {
+          dirt[idx]--;
+          if (dirt[idx] === 2) { p.style.background = '#92400e'; p.textContent = 'Почти...'; }
+          if (dirt[idx] === 1) { p.style.background = '#b45309'; p.textContent = 'Ещё раз!'; }
+          if (dirt[idx] === 0) { p.style.background = '#fbbf24'; p.style.color = '#111827'; p.textContent = 'Чистая ✓'; }
+        }
+        if (dirt.every(x => x === 0)) {
+          state.potato = true;
+          updateHUD();
+          setTimeout(() => {
+            modalBody.innerHTML = '<p style="font-size:18px;color:#059669;font-weight:700;">Отлично! Картошка вымыта для ужина.</p>';
+          }, 400);
+        }
+      });
+      grid.appendChild(p);
+    });
+  }
+
+  else if (type === 4) {
+    // READ BOOK
+    modalTitle.textContent = 'Чтение: Приключения капитана';
+    if (state.book) {
+      modalBody.innerHTML = '<p style="font-size:16px;color:#059669;font-weight:700;">Глава прочитана, вопрос пройден!</p>';
+      return;
+    }
+    modalBody.innerHTML = `
+      <div class="book-text">
+        «Старый маяк на мысе Горн светил сквозь густой туман. Капитан посмотрел на компас: стрелка уверенно показывала на северо-восток, где за скалами скрывалась тихая бухта».
+      </div>
+      <p style="font-weight:600; margin-bottom:10px;">Куда показывала стрелка компаса?</p>
+      <button class="quiz-opt" data-ok="0">На юго-запад</button>
+      <button class="quiz-opt" data-ok="1">На северо-восток</button>
+      <button class="quiz-opt" data-ok="0">Прямо на юг</button>
+      <div class="feedback" id="bookFb"></div>
+    `;
+    modalBody.querySelectorAll('.quiz-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const fb = document.getElementById('bookFb');
+        if (btn.dataset.ok === '1') {
+          state.book = true;
+          updateHUD();
+          modalBody.innerHTML = '<p style="font-size:18px;color:#059669;font-weight:700;">Верно! Книжка прочитана.</p>';
+        } else {
+          fb.style.color = '#dc2626';
+          fb.textContent = 'Перечитай отрывок внимательнее!';
+        }
+      });
+    });
+  }
+
+  else if (type === 5) {
+    // BROTHER HOME
+    modalTitle.textContent = 'Двор: Забрать младшего брата';
+    if (state.brother) {
+      modalBody.innerHTML = '<p style="font-size:16px;color:#059669;font-weight:700;">Брат уже дома и играет в комнате!</p>';
+      return;
+    }
+    let progress = 0;
+    modalBody.innerHTML = `
+      <p>Нажимай кнопку «Идти домой», чтобы провести брата с площадки до квартиры:</p>
+      <div class="escort-track"><div class="escort-fill" id="escortFill"></div></div>
+      <button class="btn-primary" style="width:100%;" id="walkBrotherBtn">Идти домой (0%)</button>
+    `;
+    const fill = document.getElementById('escortFill');
+    const btn = document.getElementById('walkBrotherBtn');
+    btn.addEventListener('click', () => {
+      progress += 20;
+      if (progress > 100) progress = 100;
+      fill.style.width = progress + '%';
+      btn.textContent = `Идти домой (${progress}%)`;
+      if (progress >= 100) {
+        state.brother = true;
+        updateHUD();
+        setTimeout(() => {
+          modalBody.innerHTML = '<p style="font-size:18px;color:#059669;font-weight:700;">Ура! Вы с братом благополучно вернулись домой.</p>';
+        }, 350);
+      }
+    });
+  }
+
+  else if (type === 6) {
+    // WI-FI ROUTER
+    modalTitle.textContent = 'Wi-Fi Роутер';
+    const ready = state.math && state.potato && state.book && state.brother;
+    if (!ready) {
+      modalBody.innerHTML = `
+        <p style="color:#dc2626; font-weight:700; margin-bottom:8px;">Доступ заблокирован!</p>
+        <p>Сначала выполни все 4 дела: реши математику, помой картошку, почитай книгу и приведи брата домой.</p>
+      `;
+      return;
+    }
+    state.router = true;
+    updateHUD();
+    modalBody.innerHTML = `
+      <div style="text-align:center; padding:12px 0;">
+        <div style="font-size:48px; margin-bottom:10px;">📶</div>
+        <h3 style="color:#059669; font-size:22px; margin-bottom:8px;">Интернет включён!</h3>
+        <p style="font-size:16px; line-height:1.5;">Максим выполнил все дела по дому, привёл брата, и роутер загорелся зелёным. Победа!</p>
+      </div>
+    `;
+  }
+}
+
+// --- Raycasting Render Loop ---
+function render() {
+  // Movement
+  if (keys.left) player.angle -= player.rotSpeed;
+  if (keys.right) player.angle += player.rotSpeed;
+  if (keys.up) {
+    const nx = player.x + Math.cos(player.angle) * player.speed;
+    const ny = player.y + Math.sin(player.angle) * player.speed;
+    if (canMove(nx, player.y)) player.x = nx;
+    if (canMove(player.x, ny)) player.y = ny;
+  }
+  if (keys.down) {
+    const nx = player.x - Math.cos(player.angle) * player.speed;
+    const ny = player.y - Math.sin(player.angle) * player.speed;
+    if (canMove(nx, player.y)) player.x = nx;
+    if (canMove(player.x, ny)) player.y = ny;
+  }
+
+  checkProximity();
+
+  const w = canvas.width;
+  const h = canvas.height;
+
+  // Ceiling & Floor
+  ctx.fillStyle = '#e5e7eb';
+  ctx.fillRect(0, 0, w, h / 2);
+  ctx.fillStyle = '#9ca3af';
+  ctx.fillRect(0, h / 2, w, h / 2);
+
+  const fov = Math.PI / 3;
+  const numRays = Math.min(w, 320);
+  const stripWidth = w / numRays;
+
+  for (let i = 0; i < numRays; i++) {
+    const rayAngle = (player.angle - fov / 2) + (i / numRays) * fov;
+    const sin = Math.sin(rayAngle);
+    const cos = Math.cos(rayAngle);
+
+    let dist = 0;
+    let hit = 0;
+    let side = 0;
+
+    while (hit === 0 && dist < 16) {
+      dist += 0.04;
+      const tx = Math.floor(player.x + cos * dist);
+      const ty = Math.floor(player.y + sin * dist);
+      if (ty < 0 || ty >= map.length || tx < 0 || tx >= map[0].length) {
+        hit = 1;
+      } else if (map[ty][tx] !== 0) {
+        hit = map[ty][tx];
+        const fracX = (player.x + cos * dist) - tx;
+        const fracY = (player.y + sin * dist) - ty;
+        side = (Math.min(fracX, 1 - fracX) < Math.min(fracY, 1 - fracY)) ? 0 : 1;
+      }
+    }
+
+    const correctedDist = dist * Math.cos(rayAngle - player.angle);
+    const wallHeight = Math.min(h * 1.5, h / Math.max(correctedDist, 0.1));
+    const top = (h - wallHeight) / 2;
+
+    let color = side === 0 ? '#64748b' : '#475569';
+    if (hit >= 2) {
+      const info = objectsInfo[hit];
+      color = state[info.id] ? '#10b981' : info.color;
+    }
+
+    ctx.fillStyle = color;
+    ctx.fillRect(i * stripWidth, top, stripWidth + 1, wallHeight);
+  }
+
+  // Mini-map in top-right corner below HUD
+  const mmSize = 7;
+  const mmX = w - map[0].length * mmSize - 14;
+  const mmY = 66;
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.fillRect(mmX - 4, mmY - 4, map[0].length * mmSize + 8, map.length * mmSize + 8);
+
+  for (let y = 0; y < map.length; y++) {
+    for (let x = 0; x < map[0].length; x++) {
+      const cell = map[y][x];
+      if (cell === 1) ctx.fillStyle = '#334155';
+      else if (cell >= 2) ctx.fillStyle = state[objectsInfo[cell].id] ? '#10b981' : objectsInfo[cell].color;
+      else ctx.fillStyle = '#f1f5f9';
+      ctx.fillRect(mmX + x * mmSize, mmY + y * mmSize, mmSize - 1, mmSize - 1);
+    }
+  }
+  // Player dot on minimap
+  ctx.fillStyle = '#111827';
+  ctx.beginPath();
+  ctx.arc(mmX + player.x * mmSize, mmY + player.y * mmSize, 3, 0, Math.PI * 2);
+  ctx.fill();
+
+  requestAnimationFrame(render);
+}
+
+updateHUD();
+render();
+</script>
+</body>
+</html>
