@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Квест Максима: Вернуть Wi-Fi (3D от первого лица)</title>
+  <title>Квест Максима: Вернуть Wi-Fi (3D)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     body {
@@ -27,7 +27,7 @@
       width: 14px;
       height: 14px;
       transform: translate(-50%, -50%);
-      border: 2px solid rgba(255, 255, 255, 0.85);
+      border: 2px solid rgba(255, 255, 255, 0.9);
       border-radius: 50%;
       pointer-events: none;
       box-shadow: 0 0 6px rgba(0,0,0,0.6);
@@ -43,7 +43,7 @@
       gap: 6px;
       justify-content: space-between;
       align-items: center;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(8px);
       padding: 10px 14px;
       border-radius: 16px;
@@ -82,18 +82,18 @@
     }
     .prompt-banner {
       position: fixed;
-      bottom: 110px;
+      bottom: 115px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(17, 24, 39, 0.9);
+      background: rgba(17, 24, 39, 0.94);
       color: #fff;
-      padding: 12px 20px;
-      border-radius: 16px;
+      padding: 14px 22px;
+      border-radius: 18px;
       display: flex;
       align-items: center;
       gap: 14px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
-      z-index: 20;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.45);
+      z-index: 25;
       max-width: 92vw;
     }
     .prompt-banner.hidden { display: none; }
@@ -101,13 +101,13 @@
       background: #2563eb;
       color: #fff;
       border: none;
-      padding: 10px 18px;
+      padding: 11px 18px;
       border-radius: 12px;
       font-size: 15px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
     }
-    .btn-primary:active { transform: scale(0.97); }
+    .btn-primary:active { transform: scale(0.96); }
     .controls-bottom {
       position: fixed;
       bottom: 16px;
@@ -121,13 +121,13 @@
     }
     .dpad {
       display: grid;
-      grid-template-columns: repeat(3, 52px);
-      grid-template-rows: repeat(2, 52px);
+      grid-template-columns: repeat(3, 54px);
+      grid-template-rows: repeat(2, 54px);
       gap: 6px;
       pointer-events: auto;
     }
     .ctrl-btn {
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.92);
       border: 1px solid rgba(0,0,0,0.15);
       border-radius: 14px;
       font-size: 20px;
@@ -141,19 +141,19 @@
     }
     .ctrl-btn:active { background: #dbeafe; }
     .hint-box {
-      background: rgba(255,255,255,0.85);
+      background: rgba(255,255,255,0.9);
       padding: 8px 12px;
       border-radius: 12px;
       font-size: 12px;
       color: #374151;
-      max-width: 200px;
+      max-width: 220px;
       text-align: right;
     }
     /* Modal styles */
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(17, 24, 39, 0.72);
+      background: rgba(17, 24, 39, 0.75);
       backdrop-filter: blur(4px);
       display: flex;
       align-items: center;
@@ -295,7 +295,7 @@
 </div>
 
 <div class="prompt-banner hidden" id="promptBanner">
-  <span id="promptLabel">Объект рядом</span>
+  <span id="promptLabel" style="font-weight:600;">Объект рядом</span>
   <button class="btn-primary" id="interactBtn">Открыть</button>
 </div>
 
@@ -309,7 +309,7 @@
     <button class="ctrl-btn" data-key="right">▶</button>
   </div>
   <div class="hint-box">
-    Проводи пальцем по экрану, чтобы осматриваться. Подойди к цветному столу/маяку!
+    Подойди к цветному предмету (стол, плита, шкаф, дверь, роутер) и нажми кнопку!
   </div>
 </div>
 
@@ -324,7 +324,6 @@
 </div>
 
 <script>
-// --- 3D Raycasting Engine (Self-contained, offline-ready, smooth on mobile & desktop) ---
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 
@@ -335,24 +334,33 @@ function resize() {
 window.addEventListener('resize', resize);
 resize();
 
-// Map: 1=Wall, 2=Math Desk, 3=Kitchen Sink (Potatoes), 4=Bookshelf, 5=Front Door (Brother), 6=Wi-Fi Router
+// 1 = Стена, 0 = Пол
 const map = [
   [1,1,1,1,1,1,1,1,1,1,1,1],
-  [1,0,0,0,0,1,0,0,0,0,3,1],
-  [1,0,2,0,0,1,0,0,0,0,0,1],
+  [1,0,0,0,0,1,0,0,0,0,0,1],
+  [1,0,0,0,0,1,0,0,0,0,0,1],
   [1,0,0,0,0,0,0,0,1,1,0,1],
   [1,1,0,1,1,1,0,0,0,0,0,1],
-  [1,0,0,0,0,0,0,0,0,0,6,1],
-  [1,0,4,0,0,1,0,0,1,0,0,1],
+  [1,0,0,0,0,0,0,0,0,0,0,1],
   [1,0,0,0,0,1,0,0,1,0,0,1],
-  [1,0,0,0,0,0,0,0,0,0,5,1],
+  [1,0,0,0,0,1,0,0,1,0,0,1],
+  [1,0,0,0,0,0,0,0,0,0,0,1],
   [1,1,1,1,1,1,1,1,1,1,1,1]
+];
+
+// Наглядные 3D-объекты в комнатах (спрайты с иконками и подписями!)
+const stations = [
+  { id: 'math', x: 2.5, y: 2.5, icon: '📐', title: 'Письменный стол', btn: 'Решить уроки', color: '#3b82f6' },
+  { id: 'potato', x: 9.8, y: 1.8, icon: '🥔', title: 'Мойка с картошкой', btn: 'Помыть картошку', color: '#d97706' },
+  { id: 'book', x: 2.5, y: 6.5, icon: '📖', title: 'Книжный шкаф', btn: 'Почитать книжку', color: '#8b5cf6' },
+  { id: 'brother', x: 9.8, y: 8.2, icon: '👦', title: 'Дверь во двор (Брат)', btn: 'Сходить за братом', color: '#10b981' },
+  { id: 'router', x: 10.2, y: 5.2, icon: '📡', title: 'Wi-Fi Роутер', btn: 'Включить Wi-Fi', color: '#ef4444' }
 ];
 
 const player = {
   x: 4.5,
   y: 5.5,
-  angle: -Math.PI / 4,
+  angle: Math.PI, // Смотрит прямо на стол с математикой!
   speed: 0.065,
   rotSpeed: 0.045
 };
@@ -363,14 +371,6 @@ const state = {
   book: false,
   brother: false,
   router: false
-};
-
-const objectsInfo = {
-  2: { id: 'math', name: 'Письменный стол (Уроки)', btn: 'Решить примеры', color: '#3b82f6' },
-  3: { id: 'potato', name: 'Кухонная мойка (Картошка)', btn: 'Помыть картошку', color: '#d97706' },
-  4: { id: 'book', name: 'Книжный шкаф (Чтение)', btn: 'Почитать книгу', color: '#8b5cf6' },
-  5: { id: 'brother', name: 'Входная дверь (Брат во дворе)', btn: 'Сходить за братом', color: '#10b981' },
-  6: { id: 'router', name: 'Wi-Fi Роутер в прихожей', btn: 'Включить интернет', color: '#ef4444' }
 };
 
 const keys = { up: false, down: false, left: false, right: false };
@@ -399,7 +399,6 @@ document.querySelectorAll('.ctrl-btn').forEach(btn => {
   btn.addEventListener('mouseleave', end);
 });
 
-// Touch / mouse drag to look around
 let lastTouchX = null;
 canvas.addEventListener('touchstart', e => {
   if (e.touches.length > 0) lastTouchX = e.touches[0].clientX;
@@ -439,7 +438,7 @@ function canMove(nx, ny) {
   return true;
 }
 
-let activeObject = null;
+let nearestStation = null;
 
 function updateHUD() {
   let count = 0;
@@ -459,30 +458,26 @@ function updateHUD() {
 }
 
 function checkProximity() {
-  const px = Math.floor(player.x);
-  const py = Math.floor(player.y);
   let found = null;
-  for (let dy = -1; dy <= 1; dy++) {
-    for (let dx = -1; dx <= 1; dx++) {
-      const cell = map[py + dy]?.[px + dx];
-      if (cell && cell >= 2) {
-        found = cell;
-      }
+  let minDist = 1.65;
+  for (const st of stations) {
+    const d = Math.hypot(player.x - st.x, player.y - st.y);
+    if (d < minDist) {
+      minDist = d;
+      found = st;
     }
   }
-  activeObject = found;
+  nearestStation = found;
   const banner = document.getElementById('promptBanner');
   if (found && document.getElementById('modalOverlay').classList.contains('hidden')) {
-    const info = objectsInfo[found];
-    document.getElementById('promptLabel').textContent = info.name;
-    document.getElementById('interactBtn').textContent = state[info.id] ? 'Выполнено ✓' : info.btn;
+    document.getElementById('promptLabel').textContent = `${found.icon} ${found.title}`;
+    document.getElementById('interactBtn').textContent = state[found.id] ? 'Выполнено ✓' : found.btn;
     banner.classList.remove('hidden');
   } else {
     banner.classList.add('hidden');
   }
 }
 
-// --- Interactive Tasks Logic ---
 const modalOverlay = document.getElementById('modalOverlay');
 const modalTitle = document.getElementById('modalTitle');
 const modalBody = document.getElementById('modalBody');
@@ -492,17 +487,22 @@ document.getElementById('closeModalBtn').addEventListener('click', () => {
 });
 
 document.getElementById('interactBtn').addEventListener('click', () => {
-  if (!activeObject) return;
-  openTask(activeObject);
+  if (nearestStation) openTask(nearestStation.id);
 });
 
-function openTask(type) {
+// Клик прямо по объекту на 3D-экране тоже открывает задание, если стоишь близко!
+canvas.addEventListener('click', () => {
+  if (nearestStation && document.getElementById('modalOverlay').classList.contains('hidden')) {
+    openTask(nearestStation.id);
+  }
+});
+
+function openTask(id) {
   document.getElementById('promptBanner').classList.add('hidden');
   modalOverlay.classList.remove('hidden');
 
-  if (type === 2) {
-    // MATH NOTEBOOK
-    modalTitle.textContent = 'Тетрадь по математике';
+  if (id === 'math') {
+    modalTitle.textContent = '📐 Тетрадь по математике';
     if (state.math) {
       modalBody.innerHTML = '<p style="font-size:16px;color:#059669;font-weight:700;">Все 3 примера уже решены! Отличная работа.</p>';
       return;
@@ -542,14 +542,13 @@ function openTask(type) {
           fb.textContent = 'Верно! Молодец!';
           step++;
           setTimeout(() => {
-            if (step < problems.length) {
-              renderMath();
-            } else {
+            if (step < problems.length) renderMath();
+            else {
               state.math = true;
               updateHUD();
               modalBody.innerHTML = '<p style="font-size:18px;color:#059669;font-weight:700;">Уроки сделаны! Тетрадь закрыта.</p>';
             }
-          }, 600);
+          }, 550);
         } else {
           fb.style.color = '#dc2626';
           fb.textContent = 'Не совсем так, попробуй посчитать ещё раз!';
@@ -559,16 +558,13 @@ function openTask(type) {
       }
 
       btn.addEventListener('click', checkAnswer);
-      input.addEventListener('keydown', e => {
-        if (e.key === 'Enter') checkAnswer();
-      });
+      input.addEventListener('keydown', e => { if (e.key === 'Enter') checkAnswer(); });
     }
     renderMath();
   }
 
-  else if (type === 3) {
-    // WASH POTATOES
-    modalTitle.textContent = 'Кухня: Помыть картошку';
+  else if (id === 'potato') {
+    modalTitle.textContent = '🥔 Кухня: Помыть картошку';
     if (state.potato) {
       modalBody.innerHTML = '<p style="font-size:16px;color:#059669;font-weight:700;">Вся картошка блестит от чистоты!</p>';
       return;
@@ -602,9 +598,8 @@ function openTask(type) {
     });
   }
 
-  else if (type === 4) {
-    // READ BOOK
-    modalTitle.textContent = 'Чтение: Приключения капитана';
+  else if (id === 'book') {
+    modalTitle.textContent = '📖 Чтение: Приключения капитана';
     if (state.book) {
       modalBody.innerHTML = '<p style="font-size:16px;color:#059669;font-weight:700;">Глава прочитана, вопрос пройден!</p>';
       return;
@@ -634,9 +629,8 @@ function openTask(type) {
     });
   }
 
-  else if (type === 5) {
-    // BROTHER HOME
-    modalTitle.textContent = 'Двор: Забрать младшего брата';
+  else if (id === 'brother') {
+    modalTitle.textContent = '👦 Двор: Забрать младшего брата';
     if (state.brother) {
       modalBody.innerHTML = '<p style="font-size:16px;color:#059669;font-weight:700;">Брат уже дома и играет в комнате!</p>';
       return;
@@ -664,9 +658,8 @@ function openTask(type) {
     });
   }
 
-  else if (type === 6) {
-    // WI-FI ROUTER
-    modalTitle.textContent = 'Wi-Fi Роутер';
+  else if (id === 'router') {
+    modalTitle.textContent = '📡 Wi-Fi Роутер';
     const ready = state.math && state.potato && state.book && state.brother;
     if (!ready) {
       modalBody.innerHTML = `
@@ -679,7 +672,7 @@ function openTask(type) {
     updateHUD();
     modalBody.innerHTML = `
       <div style="text-align:center; padding:12px 0;">
-        <div style="font-size:48px; margin-bottom:10px;">📶</div>
+        <div style="font-size:52px; margin-bottom:10px;">📶</div>
         <h3 style="color:#059669; font-size:22px; margin-bottom:8px;">Интернет включён!</h3>
         <p style="font-size:16px; line-height:1.5;">Максим выполнил все дела по дому, привёл брата, и роутер загорелся зелёным. Победа!</p>
       </div>
@@ -687,9 +680,12 @@ function openTask(type) {
   }
 }
 
-// --- Raycasting Render Loop ---
+// --- Raycasting + 3D Sprites Render Loop ---
+let timeTick = 0;
+
 function render() {
-  // Movement
+  timeTick += 0.06;
+
   if (keys.left) player.angle -= player.rotSpeed;
   if (keys.right) player.angle += player.rotSpeed;
   if (keys.up) {
@@ -710,16 +706,18 @@ function render() {
   const w = canvas.width;
   const h = canvas.height;
 
-  // Ceiling & Floor
-  ctx.fillStyle = '#e5e7eb';
+  // Потолок и паркетный пол
+  ctx.fillStyle = '#f1f5f9';
   ctx.fillRect(0, 0, w, h / 2);
-  ctx.fillStyle = '#9ca3af';
+  ctx.fillStyle = '#cbd5e1';
   ctx.fillRect(0, h / 2, w, h / 2);
 
   const fov = Math.PI / 3;
-  const numRays = Math.min(w, 320);
+  const numRays = Math.min(w, 360);
   const stripWidth = w / numRays;
+  const zBuffer = new Array(numRays);
 
+  // Отрисовка стен
   for (let i = 0; i < numRays; i++) {
     const rayAngle = (player.angle - fov / 2) + (i / numRays) * fov;
     const sin = Math.sin(rayAngle);
@@ -730,7 +728,7 @@ function render() {
     let side = 0;
 
     while (hit === 0 && dist < 16) {
-      dist += 0.04;
+      dist += 0.035;
       const tx = Math.floor(player.x + cos * dist);
       const ty = Math.floor(player.y + sin * dist);
       if (ty < 0 || ty >= map.length || tx < 0 || tx >= map[0].length) {
@@ -744,39 +742,115 @@ function render() {
     }
 
     const correctedDist = dist * Math.cos(rayAngle - player.angle);
-    const wallHeight = Math.min(h * 1.5, h / Math.max(correctedDist, 0.1));
+    zBuffer[i] = correctedDist;
+
+    const wallHeight = Math.min(h * 1.6, h / Math.max(correctedDist, 0.1));
     const top = (h - wallHeight) / 2;
 
-    let color = side === 0 ? '#64748b' : '#475569';
-    if (hit >= 2) {
-      const info = objectsInfo[hit];
-      color = state[info.id] ? '#10b981' : info.color;
-    }
-
-    ctx.fillStyle = color;
+    ctx.fillStyle = side === 0 ? '#64748b' : '#475569';
     ctx.fillRect(i * stripWidth, top, stripWidth + 1, wallHeight);
   }
 
-  // Mini-map in top-right corner below HUD
-  const mmSize = 7;
+  // Отрисовка 3D-объектов (стол, картошка, книжка, брат, роутер) в комнатах!
+  const sortedStations = stations.map(st => {
+    const dx = st.x - player.x;
+    const dy = st.y - player.y;
+    return { ...st, dist: Math.hypot(dx, dy), dx, dy };
+  }).sort((a, b) => b.dist - a.dist);
+
+  for (const st of sortedStations) {
+    let spriteAngle = Math.atan2(st.dy, st.dx) - player.angle;
+    while (spriteAngle < -Math.PI) spriteAngle += Math.PI * 2;
+    while (spriteAngle > Math.PI) spriteAngle -= Math.PI * 2;
+
+    if (Math.abs(spriteAngle) < fov * 0.75 && st.dist > 0.35) {
+      const screenX = (0.5 + spriteAngle / fov) * w;
+      const rayIdx = Math.floor((screenX / w) * numRays);
+      if (rayIdx >= 0 && rayIdx < numRays && zBuffer[rayIdx] < st.dist) {
+        continue; // Скрыт за стеной
+      }
+
+      const spriteSize = Math.min(h * 0.75, (h / st.dist) * 0.65);
+      const bob = Math.sin(timeTick + st.x) * (spriteSize * 0.04);
+      const centerY = h / 2 + spriteSize * 0.12 + bob;
+      const isDone = state[st.id];
+      const activeColor = isDone ? '#10b981' : st.color;
+
+      // Тумба / предмет в комнате
+      const boxW = spriteSize * 0.75;
+      const boxH = spriteSize * 0.45;
+      ctx.fillStyle = activeColor;
+      ctx.beginPath();
+      ctx.roundRect(screenX - boxW / 2, centerY, boxW, boxH, 12);
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+
+      // Светящийся кружок с иконкой над предметом
+      const badgeR = spriteSize * 0.28;
+      const badgeY = centerY - badgeR * 1.1;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(screenX, badgeY, badgeR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = activeColor;
+      ctx.stroke();
+
+      ctx.font = `${Math.max(14, Math.floor(badgeR * 1.15))}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(isDone ? '✅' : st.icon, screenX, badgeY);
+
+      // Подпись над объектом
+      if (st.dist < 6.5) {
+        ctx.font = `700 ${Math.max(11, Math.floor(spriteSize * 0.12))}px sans-serif`;
+        const labelText = st.title;
+        const tw = ctx.measureText(labelText).width + 14;
+        ctx.fillStyle = 'rgba(17, 24, 39, 0.85)';
+        ctx.beginPath();
+        ctx.roundRect(screenX - tw / 2, badgeY - badgeR - 26, tw, 22, 8);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(labelText, screenX, badgeY - badgeR - 15);
+      }
+    }
+  }
+
+  // Мини-карта в правом верхнем углу
+  const mmSize = 8;
   const mmX = w - map[0].length * mmSize - 14;
   const mmY = 66;
-  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.fillStyle = 'rgba(255,255,255,0.9)';
   ctx.fillRect(mmX - 4, mmY - 4, map[0].length * mmSize + 8, map.length * mmSize + 8);
 
   for (let y = 0; y < map.length; y++) {
     for (let x = 0; x < map[0].length; x++) {
-      const cell = map[y][x];
-      if (cell === 1) ctx.fillStyle = '#334155';
-      else if (cell >= 2) ctx.fillStyle = state[objectsInfo[cell].id] ? '#10b981' : objectsInfo[cell].color;
-      else ctx.fillStyle = '#f1f5f9';
+      ctx.fillStyle = map[y][x] === 1 ? '#334155' : '#f1f5f9';
       ctx.fillRect(mmX + x * mmSize, mmY + y * mmSize, mmSize - 1, mmSize - 1);
     }
   }
-  // Player dot on minimap
+  // Цветные точки-цели на мини-карте
+  for (const st of stations) {
+    ctx.fillStyle = state[st.id] ? '#10b981' : st.color;
+    ctx.beginPath();
+    ctx.arc(mmX + st.x * mmSize, mmY + st.y * mmSize, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // Игрок и луч взгляда на мини-карте
+  const px = mmX + player.x * mmSize;
+  const py = mmY + player.y * mmSize;
+  ctx.strokeStyle = '#111827';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(px, py);
+  ctx.lineTo(px + Math.cos(player.angle) * 10, py + Math.sin(player.angle) * 10);
+  ctx.stroke();
+
   ctx.fillStyle = '#111827';
   ctx.beginPath();
-  ctx.arc(mmX + player.x * mmSize, mmY + player.y * mmSize, 3, 0, Math.PI * 2);
+  ctx.arc(px, py, 3, 0, Math.PI * 2);
   ctx.fill();
 
   requestAnimationFrame(render);
