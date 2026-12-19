@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blox Fruits — Тест уровня Insane Demon</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+  body {
+    background-color: #fdf6f8;
+    color: #1e293b;
+    line-height: 1.55;
+    padding: 20px 15px 60px;
+  }
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  .header-card {
+    background: linear-gradient(135deg, #be123c, #7e22ce);
+    color: #ffffff;
+    padding: 30px 24px;
+    border-radius: 18px;
+    box-shadow: 0 8px 24px rgba(190, 18, 60, 0.22);
+    margin-bottom: 24px;
+    text-align: center;
+  }
+  .subject-badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.22);
+    padding: 4px 16px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    letter-spacing: 0.5px;
+  }
+  .header-card h1 {
+    font-size: 28px;
+    font-weight: 700;
+  }
+  .login-card {
+    background: #ffffff;
+    padding: 24px;
+    border-radius: 16px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    border: 1px solid #f3e8ff;
+    margin-bottom: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+  .login-card input {
+    flex: 1 1 260px;
+    padding: 12px 16px;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 16px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .login-card input:focus {
+    border-color: #be123c;
+  }
+  .login-card input:disabled {
+    background-color: #f8fafc;
+    color: #475569;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #be123c, #9333ea);
+    color: #ffffff;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .btn-primary:hover:not(:disabled) {
+    opacity: 0.92;
+  }
+  .btn-primary:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+  .btn-primary:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+  }
+  .question-card {
+    background: #ffffff;
+    padding: 24px;
+    border-radius: 16px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    border: 1px solid #fce7f3;
+    margin-bottom: 18px;
+    transition: opacity 0.3s, border-color 0.3s;
+  }
+  .question-card.locked {
+    opacity: 0.7;
+  }
+  .question-card.unanswered-highlight {
+    border: 2px solid #ef4444;
+    box-shadow: 0 4px 16px rgba(239, 68, 68, 0.16);
+  }
+  .question-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    color: #0f172a;
+  }
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .option-btn {
+    text-align: left;
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 16px;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .option-btn:hover:not(:disabled) {
+    background: #fff1f2;
+    border-color: #fda4af;
+  }
+  .option-btn:disabled {
+    cursor: not-allowed;
+  }
+  .option-btn.correct {
+    background-color: #dcfce7;
+    border-color: #22c55e;
+    color: #14532d;
+    font-weight: 600;
+  }
+  .option-btn.wrong {
+    background-color: #fee2e2;
+    border-color: #ef4444;
+    color: #7f1d1d;
+    font-weight: 600;
+  }
+  .explanation {
+    margin-top: 14px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background-color: #fff1f2;
+    border-left: 4px solid #be123c;
+    font-size: 15px;
+    color: #881337;
+    display: none;
+  }
+  .explanation.visible {
+    display: block;
+  }
+  .status-card {
+    background: #ffffff;
+    padding: 20px 24px;
+    border-radius: 16px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    border: 1px solid #f3e8ff;
+    margin-top: 24px;
+    text-align: center;
+    display: none;
+  }
+  .status-card.visible {
+    display: block;
+  }
+  .status-text {
+    font-size: 16px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 14px;
+  }
+  .status-hint {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background-color: #fef2f2;
+    color: #991b1b;
+    font-size: 15px;
+    font-weight: 600;
+    display: none;
+  }
+  .status-hint.visible {
+    display: block;
+  }
+  .result-card {
+    background: #ffffff;
+    padding: 28px 24px;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(190, 18, 60, 0.14);
+    border: 2px solid #fda4af;
+    margin-top: 28px;
+    text-align: center;
+    display: none;
+  }
+  .result-card.visible {
+    display: block;
+  }
+  .result-banner {
+    font-size: 32px;
+    font-weight: 800;
+    color: #be123c;
+    margin-bottom: 14px;
+  }
+  .progress-wrap {
+    width: 100%;
+    height: 18px;
+    background-color: #f1f5f9;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #be123c, #22c55e);
+    width: 0%;
+    transition: width 0.5s ease;
+  }
+  .result-details {
+    text-align: left;
+    background: #f8fafc;
+    padding: 16px 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    font-size: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .grade-badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 6px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+  .grade-5 { background-color: #16a34a; }
+  .grade-4 { background-color: #0284c7; }
+  .grade-3 { background-color: #d97706; }
+  .grade-2 { background-color: #dc2626; }
+  .result-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+  .btn-copy {
+    background-color: #16a34a;
+    color: #ffffff;
+    border: none;
+    padding: 14px 28px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+  .btn-copy:hover {
+    background-color: #15803d;
+  }
+  .btn-retry {
+    background-color: #7e22ce;
+    color: #ffffff;
+    border: none;
+    padding: 14px 28px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+  .btn-retry:hover {
+    background-color: #6b21a8;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header-card">
+    <div class="subject-badge">Blox Fruits • Уровень: Insane Demon</div>
+    <h1>Экзамен грандмастера: Секреты, пазлы и эндгейм</h1>
+  </div>
+
+  <div class="login-card">
+    <input type="text" id="studentName" placeholder="Никнейм или имя игрока" autocomplete="off">
+    <button type="button" class="btn-primary" id="startBtn">Начать тест</button>
+  </div>
+
+  <div id="questionsContainer"></div>
+
+  <div class="status-card" id="statusCard">
+    <div class="status-text" id="statusText">Пройдено вопросов: 0 из 0</div>
+    <button type="button" class="btn-primary" id="checkBtn">Проверить и показать результат</button>
+    <div class="status-hint" id="statusHint"></div>
+  </div>
+
+  <div class="result-card" id="resultCard">
+    <div class="result-banner" id="resultBanner">0 из 0 (0%)</div>
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <div class="result-details" id="resultDetails"></div>
+    <div class="result-actions">
+      <button type="button" class="btn-copy" id="copyBtn">Скопировать результат для отправки</button>
+      <button type="button" class="btn-retry" id="retryBtn">Перерешать тест</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var STORAGE_KEY = "BLOX_FRUITS_INSANE_DEMON_QUIZ_V1";
+
+  var questions = [
+  {
+    "q": "1. Какая минимально возможная общая сумма Белли требуется на покупку всех трёх легендарных мечей у Дилера и самой True Triple Katana у Мистического Человека?",
+    "options": [
+      "А) 6 000 000 $ (по 1 500 000 $ за каждый меч и 1 500 000 $ за слияние)",
+      "Б) 8 000 000 $ (по 2 000 000 $ за Saishi, Shizu, Oroshi и 2 000 000 $ за саму TTK)",
+      "В) 7 500 000 $ (по 2 000 000 $ за три меча и 1 500 000 $ за слияние)",
+      "Г) 9 000 000 $ (по 2 000 000 $ за три меча и 3 000 000 $ за саму TTK)"
+    ],
+    "correct": 1,
+    "explanation": "Каждый из трёх легендарных мечей (Saishi, Shizu, Oroshi) стоит 2 000 000 $, а покупка True Triple Katana при наличии 300 мастерства на каждом из них обходится ещё в 2 000 000 $ — итого ровно 8 000 000 $."
+  },
+  {
+    "q": "2. Сколько минимум времени должен прожить приватный сервер, чтобы один игрок теоретически успел скупить все три меча для TTK у Дилера Легендарных Мечей (с учётом интервалов его появления)?",
+    "options": [
+      "А) Ровно 8 часов (три спавна с интервалом в 4 часа)",
+      "Б) Не менее 12 часов 45 минут",
+      "В) Ровно 10 часов 30 минут",
+      "Г) Не менее 16 часов 15 минут"
+    ],
+    "correct": 1,
+    "explanation": "Первый спавн дилера происходит через 4 часа 15 минут после запуска сервера (4 часа ожидания + 15 минут окно появления), а для трёх гарантированно разных мечей требуется минимум 12 часов 45 минут жизни сервера."
+  },
+  {
+    "q": "3. Какое из перечисленных требований НЕ нужно выполнять для покупки боевого стиля Godhuman у Древнего Монаха?",
+    "options": [
+      "А) Иметь 400+ мастерства на стиле Superhuman",
+      "Б) Иметь 400+ мастерства на стиле Sanguine Art",
+      "В) Собрать 20 Magma Ore, 20 Fish Tail, 10 Mystic Droplet и 10 Dragon Scale",
+      "Г) Заплатить 5 000 000 $ и 5 000 фрагментов"
+    ],
+    "correct": 1,
+    "explanation": "Для Godhuman требуется 400+ мастерства на Superhuman, Death Step, Sharkman Karate, Electric Claw и Dragon Talon, а также указанные материалы, деньги и фрагменты. Sanguine Art в этот список не входит."
+  },
+  {
+    "q": "4. Какой точный набор материалов и валюты нужно отдать NPC Shafi за боевой стиль Sanguine Art?",
+    "options": [
+      "А) 1 Leviathan Heart, 20 Demonic Wisps, 20 Vampire Fangs, 2 Dark Fragments, 5 000 000 $ и 5 000 фрагментов",
+      "Б) 1 Leviathan Heart, 15 Demonic Wisps, 15 Ectoplasm, 3 Dark Fragments, 5 000 000 $ и 5 000 фрагментов",
+      "В) 1 Leviathan Heart, 20 Demonic Wisps, 20 Bones, 2 Dark Fragments, 3 000 000 $ и 5 000 фрагментов",
+      "Г) 1 Leviathan Heart, 10 Leviathan Scales, 20 Vampire Fangs, 2 Dark Fragments, 5 000 000 $ и 7 500 фрагментов"
+    ],
+    "correct": 0,
+    "explanation": "Shafi требует 1 Сердце Левиафана, 20 Демонических огоньков, 20 Вампирских клыков, 2 Тёмных фрагмента, 5 000 000 $ и 5 000 фрагментов. При этом мастерство на других стилях для него не нужно."
+  },
+  {
+    "q": "5. Что произойдёт, если заговорить с NPC Shafi, имея в инвентаре Leviathan Heart и все необходимые материалы для Sanguine Art?",
+    "options": [
+      "А) Откроется окно подтверждения с выбором способа оплаты (Белли или Фрагменты)",
+      "Б) Материалы и сердце автоматически спишутся при диалоге, даже если игрок не планировал покупать стиль прямо сейчас",
+      "В) NPC попросит сначала набить 350 мастерства на текущем боевом стиле",
+      "Г) Сердце Левиафана исчезнет, если на сервере сейчас не полнолуние"
+    ],
+    "correct": 1,
+    "explanation": "Особенность скрипта диалога с Shafi в том, что при наличии Сердца Левиафана и нужных материалов они забираются автоматически во время разговора, после чего остаётся финальный запрос на оплату валютой."
+  },
+  {
+    "q": "6. Сколько ровно длится существование выпавшего после победы над боссом Сердца Левиафана (Leviathan Heart) в воде, если его не зацепить гарпуном лодки Beast Hunter?",
+    "options": [
+      "А) 30 секунд",
+      "Б) 1 минуту",
+      "В) 2 минуты 30 секунд",
+      "Г) 5 минут"
+    ],
+    "correct": 1,
+    "explanation": "У выпавшего Leviathan Heart таймер жизни составляет ровно 1 минуту — за это время стрелок на лодке Beast Hunter обязан успеть попасть в него гарпуном."
+  },
+  {
+    "q": "7. Какое обязательное условие должно соблюдаться, чтобы после победы над Левиафаном вообще появилось его Сердце (Leviathan Heart)?",
+    "options": [
+      "А) В бою должно участвовать ровно 5 игроков одной фракции (Пиратов или Дозорных)",
+      "Б) Лодка Beast Hunter должна присутствовать при охоте на Левиафана",
+      "В) Последний удар по голове Левиафана должен быть нанесён с помощью Beast Hunter",
+      "Г) У всех участников группы должен быть активирован режим Instinct V2"
+    ],
+    "correct": 1,
+    "explanation": "Лодка Beast Hunter не нужна для самого спавна Frozen Dimension, но если её не было при охоте на Левиафана, Сердце Левиафана после его убийства просто не заспавнится."
+  },
+  {
+    "q": "8. Сколько минимум морских событий (Sea Events) нужно зачистить игрокам группы после спавна Frozen Dimension, чтобы снова получить возможность подкупить Шпиона (Spy) на Tiki Outpost?",
+    "options": [
+      "А) Не менее 10 морских событий",
+      "Б) Не менее 15 морских событий",
+      "В) Не менее 20 морских событий",
+      "Г) Не менее 25 морских событий"
+    ],
+    "correct": 2,
+    "explanation": "Спавн Frozen Dimension накладывает на участников группы скрытый кулдаун на подкуп Шпиона: чтобы сбросить его, необходимо завершить минимум 20 морских событий (включая пираний и акул)."
+  },
+  {
+    "q": "9. Какое минимальное количество Azure Embers нужно пожертвовать Святыне Кицунэ (Kitsune Shrine), чтобы появился шанс получить редкие награды уровня Fox Lamp, Kitsune Mask или физический фрукт Kitsune?",
+    "options": [
+      "А) От 10 Azure Embers",
+      "Б) От 15 Azure Embers",
+      "В) От 20 Azure Embers",
+      "Г) Ровно 25 Azure Embers (максимальный лимит переноски)"
+    ],
+    "correct": 1,
+    "explanation": "При пожертвовании 10–14 угольков святыня выдаёт только деньги или фрагменты. Шанс на эксклюзивные предметы (Fox Lamp, аксессуары, титул, ауру или фрукт) открывается начиная с 15 Azure Embers."
+  },
+  {
+    "q": "10. Сколько всего фрагментов (Fragments) требуется потратить у Ancient One на полную прокачку всех этапов пробуждения одной расы V4 (без учёта сброса и смены шестерёнок)?",
+    "options": [
+      "А) 18 500 фрагментов",
+      "Б) 22 250 фрагментов",
+      "В) 26 750 фрагментов",
+      "Г) 31 000 фрагментов"
+    ],
+    "correct": 2,
+    "explanation": "Суммарная стоимость тренировок у Ancient One для полного раскрытия одной расы V4 составляет ровно 26 750 фрагментов (1 000 + 1 500 + 6 750 + 17 500)."
+  },
+  {
+    "q": "11. Какова максимальная суммарная длительность трансформации Race V4 для одной полностью прокачанной расы и сколько чистого времени в форме V4 нужно провести для полной тренировки всех 7 рас?",
+    "options": [
+      "А) ~1 минута 15 секунд на расу; 420 минут (7 часов) на все расы",
+      "Б) ~1 минута 33 секунды на расу; 539 минут (~9 часов) на все 7 рас",
+      "В) ~1 минута 45 секунд на расу; 630 минут (10,5 часов) на все 7 рас",
+      "Г) ~2 минуты на расу; 490 минут (~8 часов) на все 7 рас"
+    ],
+    "correct": 1,
+    "explanation": "На максимальном 10-м уровне тренировки длительность формы V4 достигает ~1 минуты 33 секунд. Полная тренировка одной расы занимает 77 минут формы V4, а всех семи рас — 539 минут."
+  },
+  {
+    "q": "12. Какой самый низкий теоретически возможный уровень игрока для разблокировки Race V4, если зайти в Третье море ровно на 1500 уровне?",
+    "options": [
+      "А) 1500 уровень (если не добивать боссов)",
+      "Б) 1503 уровень (опыт только за rip_indra)",
+      "В) 1509 уровень (3 уровня за rip_indra и 6 уровней за Dough King)",
+      "Г) 1515 уровень (опыт за rip_indra, Dough King и пробуждение фрукта)"
+    ],
+    "correct": 2,
+    "explanation": "Минимальный порог входа в Третье море — 1500 уровень. Для пазла V4 необходимо победить rip_indra (+3 уровня) и Dough King (+6 уровней), что даёт минимально возможный 1509 уровень."
+  },
+  {
+    "q": "13. Как в пазле Cursed Dual Katana (CDK) устроено финальное испытание свитка Ямы «Fear the Reaper»?",
+    "options": [
+      "А) Нужно призвать Soul Reaper с помощью Hallow Essence и победить его за 60 секунд, держа Яму в руках",
+      "Б) Нужно призвать Soul Reaper и дать ему убить себя, чтобы телепортироваться в Hell Dimension",
+      "В) Нужно нанести по Soul Reaper ровно 10 000 урона мечом Yama и выжить под его ультимейтом",
+      "Г) Нужно зажечь три факела на Haunted Castle во время боя с Soul Reaper без использования фруктов"
+    ],
+    "correct": 1,
+    "explanation": "В испытании «Fear the Reaper» игрок должен призвать Soul Reaper через Hallow Essence и погибнуть от его рук — первым погибшим участникам открывается телепорт в Hell Dimension."
+  },
+  {
+    "q": "14. Какой неочевидный способ позволяет забрать Cursed Dual Katana после активации пьедестала с 6 Alucard Fragments, даже не убивая Cursed Skeleton Boss?",
+    "options": [
+      "А) Достаточно выждать 3 минуты на арене, пока босс исчезнет сам",
+      "Б) Можно сделать ресет персонажа через меню Roblox — после возрождения CDK автоматически появится в инвентаре",
+      "В) Нужно нанести боссу ровно 10% урона любым оружием и выйти в безопасную зону Mansion",
+      "Г) Достаточно поговорить с Crypt Master снаружи склепа сразу после спавна босса"
+    ],
+    "correct": 1,
+    "explanation": "В скрипте финальной комнаты награда привязана к активации пьедестала и спавну босса: даже если сделать ресет через меню Roblox, игрок возродится с полученной Cursed Dual Katana."
+  },
+  {
+    "q": "15. Какие точные ресурсы и предварительные условия требуются для крафта Monster Magnet у NPC Shark Hunter?",
+    "options": [
+      "А) Скрафтить Shark Tooth Necklace и Terror Jaw, затем отдать 2 Terror Eyes, 8 Electric Wings, 20 Fool's Gold и 10 Shark Teeth",
+      "Б) Скрафтить только Terror Jaw, затем отдать 3 Terror Eyes, 10 Electric Wings, 15 Fool's Gold и 15 Shark Teeth",
+      "В) Иметь 300 мастерства на Sharkman Karate, затем отдать 2 Terror Eyes, 5 Mutant Teeth, 20 Fool's Gold и 10 Shark Teeth",
+      "Г) Скрафтить Shark Tooth Necklace и Leviathan Crown, затем отдать 1 Terror Eye, 8 Electric Wings и 20 Shark Teeth"
+    ],
+    "correct": 0,
+    "explanation": "Рецепт Monster Magnet открывается только после крафта Shark Tooth Necklace и Terror Jaw. Сам магнит требует 2 Terror Eyes, 8 Electric Wings, 20 Fool's Gold и 10 Shark Teeth."
+  },
+  {
+    "q": "16. Сколько здоровья (HP) имеет особая акула Anchored Terrorshark, призванная с помощью Monster Magnet, и сколько минимум урона нужно ей нанести для получения Shark Anchor?",
+    "options": [
+      "А) 150 000 HP; достаточно нанести 5% урона",
+      "Б) 195 000 HP; нужно нанести не менее 10% урона",
+      "В) 225 000 HP; нужно нанести не менее 15% урона",
+      "Г) 250 000 HP; нужно нанести последний добивающий удар"
+    ],
+    "correct": 1,
+    "explanation": "Обычный Terrorshark имеет 150 000 HP, тогда как призванный магнитом Anchored Terrorshark усилен до 195 000 HP. Чтобы меч гарантированно выпал владельцу магнита, нужно нанести минимум 10% урона."
+  },
+  {
+    "q": "17. В каком точном порядке выполняются этапы пазла для разблокировки крафта Skull Guitar (Soul Guitar) после молитвы на надгробии в полнолуние?",
+    "options": [
+      "А) Одновременно убить 6 Living Zombies -> нажать таблички на кладбище -> поговорить с Ghost -> расставить трофеи в подвале -> выставить цвета плиток по трубам",
+      "Б) Поговорить с Ghost -> одновременно убить 6 Living Zombies -> выставить цвета плиток по трубам -> нажать таблички на кладбище -> расставить трофеи",
+      "В) Нажать таблички на кладбище -> расставить трофеи в подвале -> одновременно убить 6 Living Zombies -> поговорить с Ghost -> выставить цвета плиток",
+      "Г) Одновременно убить 6 Living Zombies -> выставить цвета плиток по трубам -> поговорить с Ghost -> нажать таблички на кладбище -> расставить трофеи"
+    ],
+    "correct": 0,
+    "explanation": "Строгая последовательность этапов после молитвы в полнолуние: 1) одновременное убийство 6 Living Zombies, 2) таблички на кладбище, 3) разговор с NPC Ghost, 4) сопоставление трофеев из сада с панелями в подвале, 5) выбор цветов плиток по трубам."
+  },
+  {
+    "q": "18. Какие два критических условия должны быть выполнены на Prehistoric Island во время Volcano Event, чтобы у игрока появилась возможность забрать Dragon Egg?",
+    "options": [
+      "А) Наличие Volcanic Magnet в инвентаре и здоровье реликвии не ниже 50%",
+      "Б) Изученный навык Dragon Tether и сохранение здоровья древней реликвии не ниже 90%",
+      "В) Экипированный пояс Black Dojo Belt и полное отсутствие упущенных трещин вулкана",
+      "Г) Наличие 500 мастерства на Dragon Talon и победа над всеми Lava Golems за 3 минуты"
+    ],
+    "correct": 1,
+    "explanation": "Для подбора Яйца Дракона после успешного завершения 5-минутного ивента вулкана необходимо иметь изученный Dragon Tether и удержать прочность реликвии на уровне 90% или выше."
+  },
+  {
+    "q": "19. Что необходимо сделать, чтобы зажечь все три фонаря возле двери хранилища (Dojo Vault) в локации Dragon Dojo для доступа к пробуждению расы Draco V4?",
+    "options": [
+      "А) Прокачать до 500 мастерства Dragon Talon (красный фонарь), Dragonheart (зелёный фонарь) и Dragonstorm (оранжевый фонарь)",
+      "Б) Прокачать до 600 мастерства Dragon Breath, Dragon Talon и физический фрукт Dragon",
+      "В) Собрать все 8 поясов Додзё, пожертвовать 3 Dragon Eggs и победить Tyrant of the Skies",
+      "Г) Прокачать до 400 мастерства Dragon Talon, Dragon Trident и Soul Guitar"
+    ],
+    "correct": 0,
+    "explanation": "Три фонаря у двери хранилища в Dragon Dojo загораются при достижении 500 мастерства на трёх профильных предметах: Dragon Talon (красный), мече Dragonheart (зелёный) и ружье Dragonstorm (оранжевый)."
+  },
+  {
+    "q": "20. Какая скрытая ошибка при взаимодействии с NPC может стоить игроку потери God's Chalice или Sweet Chalice при попытке призвать Dough King?",
+    "options": [
+      "А) Если поговорить с drip_mama, держа Sweet Chalice в активном слоте руки, вместо того чтобы оставить его в хотбаре",
+      "Б) Если сменить команду с Пиратов на Дозорных при наличии чаши в хотбаре или позволить другому игроку без чаши заговорить с drip_mama после 500 мобов",
+      "В) Если убить 500-го моба на Cake Land с помощью пробуждённого фрукта Buddha вместо обычного удара M1",
+      "Г) Если скрафтить Sweet Chalice у Sweet Crafter днём, а поговорить с drip_mama ночью"
+    ],
+    "correct": 1,
+    "explanation": "Смена фракции (Пираты -> Дозорные) засчитывается как смерть персонажа и мгновенно уничтожает чашу, а если 500-го моба убьют и с drip_mama заговорит игрок без Sweet Chalice, вместо Dough King заспавнится обычный Cake Prince."
+  }
+];
+
+  var state = {
+    started: false,
+    finished: false,
+    studentName: "",
+    answers: {},
+    finishedAt: "",
+    attempt: 1
+  };
+
+  var studentInput = document.getElementById("studentName");
+  var startBtn = document.getElementById("startBtn");
+  var questionsContainer = document.getElementById("questionsContainer");
+  var statusCard = document.getElementById("statusCard");
+  var statusText = document.getElementById("statusText");
+  var checkBtn = document.getElementById("checkBtn");
+  var statusHint = document.getElementById("statusHint");
+  var resultCard = document.getElementById("resultCard");
+  var resultBanner = document.getElementById("resultBanner");
+  var progressBar = document.getElementById("progressBar");
+  var resultDetails = document.getElementById("resultDetails");
+  var copyBtn = document.getElementById("copyBtn");
+  var retryBtn = document.getElementById("retryBtn");
+
+  function loadState() {
+    try {
+      var saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        var parsed = JSON.parse(saved);
+        if (parsed && typeof parsed === "object") {
+          state = parsed;
+          if (!state.attempt) state.attempt = 1;
+        }
+      }
+    } catch (e) {}
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  function updateStatusBar() {
+    if (!state.started || state.finished) {
+      statusCard.classList.remove("visible");
+      return;
+    }
+    var answeredCount = Object.keys(state.answers).length;
+    var total = questions.length;
+    var remaining = total - answeredCount;
+    statusCard.classList.add("visible");
+    if (remaining === 0) {
+      statusText.textContent = "Все вопросы пройдены (" + answeredCount + " из " + total + "). Можно подводить итоги!";
+    } else {
+      statusText.textContent = "Пройдено вопросов: " + answeredCount + " из " + total + " (осталось: " + remaining + ")";
+    }
+  }
+
+  function renderQuestions() {
+    questionsContainer.innerHTML = "";
+    resultBanner.textContent = "0 из " + questions.length + " (0%)";
+    for (var i = 0; i < questions.length; i++) {
+      var item = questions[i];
+      var card = document.createElement("div");
+      card.className = "question-card" + (!state.started ? " locked" : "");
+      card.id = "q-card-" + i;
+
+      var title = document.createElement("div");
+      title.className = "question-title";
+      title.textContent = item.q;
+      card.appendChild(title);
+
+      var optsWrap = document.createElement("div");
+      optsWrap.className = "options-list";
+
+      var hasAnswer = state.answers.hasOwnProperty(i);
+      var chosenIdx = hasAnswer ? state.answers[i] : -1;
+
+      for (var j = 0; j < item.options.length; j++) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.textContent = item.options[j];
+        btn.disabled = !state.started || state.finished || hasAnswer;
+
+        if (hasAnswer) {
+          if (j === item.correct) {
+            btn.classList.add("correct");
+          } else if (j === chosenIdx) {
+            btn.classList.add("wrong");
+          }
+        }
+
+        (function(qIndex, optIndex) {
+          btn.addEventListener("click", function() {
+            handleAnswer(qIndex, optIndex);
+          });
+        })(i, j);
+
+        optsWrap.appendChild(btn);
+      }
+
+      card.appendChild(optsWrap);
+
+      var exp = document.createElement("div");
+      exp.className = "explanation" + (hasAnswer ? " visible" : "");
+      exp.textContent = "Пояснение: " + item.explanation;
+      card.appendChild(exp);
+
+      questionsContainer.appendChild(card);
+    }
+    updateStatusBar();
+  }
+
+  function handleAnswer(qIndex, optIndex) {
+    if (!state.started || state.finished || state.answers.hasOwnProperty(qIndex)) {
+      return;
+    }
+    state.answers[qIndex] = optIndex;
+    saveState();
+
+    var card = document.getElementById("q-card-" + qIndex);
+    card.classList.remove("unanswered-highlight");
+    var buttons = card.querySelectorAll(".option-btn");
+    var correctIdx = questions[qIndex].correct;
+
+    for (var j = 0; j < buttons.length; j++) {
+      buttons[j].disabled = true;
+      if (j === correctIdx) {
+        buttons[j].classList.add("correct");
+      } else if (j === optIndex) {
+        buttons[j].classList.add("wrong");
+      }
+    }
+
+    var exp = card.querySelector(".explanation");
+    exp.classList.add("visible");
+
+    statusHint.classList.remove("visible");
+    updateStatusBar();
+
+    if (Object.keys(state.answers).length === questions.length) {
+      finishTest();
+    }
+  }
+
+  function getMissingQuestions() {
+    var missing = [];
+    for (var i = 0; i < questions.length; i++) {
+      if (!state.answers.hasOwnProperty(i)) {
+        missing.push(i + 1);
+      }
+    }
+    return missing;
+  }
+
+  checkBtn.addEventListener("click", function() {
+    if (!state.started || state.finished) return;
+    var missing = getMissingQuestions();
+    if (missing.length > 0) {
+      statusHint.textContent = "Пройдены не все вопросы! Осталось ответить на №: " + missing.join(", ") + ". Прокрутите вверх, они подсвечены красной рамкой.";
+      statusHint.classList.add("visible");
+      var firstMissingIdx = missing[0] - 1;
+      for (var i = 0; i < questions.length; i++) {
+        var c = document.getElementById("q-card-" + i);
+        if (!state.answers.hasOwnProperty(i)) {
+          c.classList.add("unanswered-highlight");
+        } else {
+          c.classList.remove("unanswered-highlight");
+        }
+      }
+      var targetCard = document.getElementById("q-card-" + firstMissingIdx);
+      if (targetCard && targetCard.scrollIntoView) {
+        targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      return;
+    }
+    statusHint.classList.remove("visible");
+    finishTest();
+  });
+
+  function calculateGrade(percent) {
+    if (percent >= 85) return { num: 5, text: "5 (Insane Demon Пройден!)", cls: "grade-5" };
+    if (percent >= 70) return { num: 4, text: "4 (Опытный игрок Третьего моря)", cls: "grade-4" };
+    if (percent >= 50) return { num: 3, text: "3 (Крепкий середняк)", cls: "grade-3" };
+    return { num: 2, text: "2 (Нужно ещё пофармить вики и рейды)", cls: "grade-2" };
+  }
+
+  function finishTest() {
+    state.finished = true;
+    if (!state.finishedAt) {
+      var now = new Date();
+      state.finishedAt = now.toLocaleString("ru-RU");
+    }
+    saveState();
+    updateStatusBar();
+    startBtn.textContent = "Тест завершён";
+    showResults();
+  }
+
+  function showResults() {
+    var correctCount = 0;
+    for (var i = 0; i < questions.length; i++) {
+      if (state.answers[i] === questions[i].correct) {
+        correctCount++;
+      }
+    }
+    var total = questions.length;
+    var percent = Math.round((correctCount / total) * 100);
+    var grade = calculateGrade(percent);
+
+    resultBanner.textContent = correctCount + " из " + total + " (" + percent + "%)";
+    progressBar.style.width = percent + "%";
+
+    resultDetails.innerHTML =
+      "<div><strong>Игрок:</strong> " + escapeHtml(state.studentName) + "</div>" +
+      "<div><strong>Попытка:</strong> № " + state.attempt + "</div>" +
+      "<div><strong>Результат:</strong> " + correctCount + " из " + total + " (" + percent + "%)</div>" +
+      "<div><strong>Ранг:</strong> <span class='grade-badge " + grade.cls + "'>" + grade.text + "</span></div>" +
+      "<div><strong>Время завершения:</strong> " + escapeHtml(state.finishedAt) + "</div>";
+
+    resultCard.classList.add("visible");
+    if (resultCard.scrollIntoView) {
+      resultCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }
+
+  function resetTest() {
+    state.finished = false;
+    state.answers = {};
+    state.finishedAt = "";
+    state.attempt = (state.attempt || 1) + 1;
+    saveState();
+
+    resultCard.classList.remove("visible");
+    statusHint.classList.remove("visible");
+    progressBar.style.width = "0%";
+    startBtn.textContent = "Тест начат";
+
+    renderQuestions();
+    var firstCard = document.getElementById("q-card-0");
+    if (firstCard && firstCard.scrollIntoView) {
+      firstCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  startBtn.addEventListener("click", function() {
+    if (state.started) return;
+    var name = studentInput.value.trim();
+    if (!name) {
+      alert("Пожалуйста, введите никнейм или имя перед началом теста.");
+      studentInput.focus();
+      return;
+    }
+    state.started = true;
+    state.studentName = name;
+    saveState();
+
+    studentInput.disabled = true;
+    startBtn.disabled = true;
+    startBtn.textContent = "Тест начат";
+
+    renderQuestions();
+  });
+
+  retryBtn.addEventListener("click", function() {
+    resetTest();
+  });
+
+  copyBtn.addEventListener("click", function() {
+    var correctCount = 0;
+    for (var i = 0; i < questions.length; i++) {
+      if (state.answers[i] === questions[i].correct) {
+        correctCount++;
+      }
+    }
+    var total = questions.length;
+    var percent = Math.round((correctCount / total) * 100);
+    var grade = calculateGrade(percent);
+
+    var report =
+      "Тест по Blox Fruits (Уровень: Insane Demon)\n" +
+      "Игрок: " + state.studentName + "\n" +
+      "Попытка: № " + state.attempt + "\n" +
+      "Результат: " + correctCount + " из " + total + " (" + percent + "%)\n" +
+      "Ранг: " + grade.text + "\n" +
+      "Время: " + state.finishedAt;
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(report).then(function() {
+        copyBtn.textContent = "Результат скопирован!";
+        setTimeout(function() {
+          copyBtn.textContent = "Скопировать результат для отправки";
+        }, 2500);
+      });
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = report;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      copyBtn.textContent = "Результат скопирован!";
+      setTimeout(function() {
+        copyBtn.textContent = "Скопировать результат для отправки";
+      }, 2500);
+    }
+  });
+
+  loadState();
+  if (state.started) {
+    studentInput.value = state.studentName;
+    studentInput.disabled = true;
+    startBtn.disabled = true;
+    startBtn.textContent = state.finished ? "Тест завершён" : "Тест начат";
+  }
+  renderQuestions();
+  if (state.finished) {
+    showResults();
+  }
+})();
+</script>
+
+</body>
+</html>
