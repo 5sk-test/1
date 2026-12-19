@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ТРИЗ и траблшутинг — Тест по методологии решения задач</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+  body {
+    background-color: #fdf6f8;
+    color: #1e293b;
+    line-height: 1.55;
+    padding: 20px 15px 60px;
+  }
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  .header-card {
+    background: linear-gradient(135deg, #be123c, #7e22ce);
+    color: #ffffff;
+    padding: 30px 24px;
+    border-radius: 18px;
+    box-shadow: 0 8px 24px rgba(190, 18, 60, 0.22);
+    margin-bottom: 24px;
+    text-align: center;
+  }
+  .subject-badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.22);
+    padding: 4px 16px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    letter-spacing: 0.5px;
+  }
+  .header-card h1 {
+    font-size: 28px;
+    font-weight: 700;
+  }
+  .login-card {
+    background: #ffffff;
+    padding: 24px;
+    border-radius: 16px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    border: 1px solid #f3e8ff;
+    margin-bottom: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+  .login-card input {
+    flex: 1 1 260px;
+    padding: 12px 16px;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 16px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .login-card input:focus {
+    border-color: #be123c;
+  }
+  .login-card input:disabled {
+    background-color: #f8fafc;
+    color: #475569;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #be123c, #9333ea);
+    color: #ffffff;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .btn-primary:hover:not(:disabled) {
+    opacity: 0.92;
+  }
+  .btn-primary:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+  .btn-primary:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+  }
+  .question-card {
+    background: #ffffff;
+    padding: 24px;
+    border-radius: 16px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    border: 1px solid #fce7f3;
+    margin-bottom: 18px;
+    transition: opacity 0.3s, border-color 0.3s;
+  }
+  .question-card.locked {
+    opacity: 0.7;
+  }
+  .question-card.unanswered-highlight {
+    border: 2px solid #ef4444;
+    box-shadow: 0 4px 16px rgba(239, 68, 68, 0.16);
+  }
+  .question-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    color: #0f172a;
+  }
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .option-btn {
+    text-align: left;
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 16px;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .option-btn:hover:not(:disabled) {
+    background: #fff1f2;
+    border-color: #fda4af;
+  }
+  .option-btn:disabled {
+    cursor: not-allowed;
+  }
+  .option-btn.correct {
+    background-color: #dcfce7;
+    border-color: #22c55e;
+    color: #14532d;
+    font-weight: 600;
+  }
+  .option-btn.wrong {
+    background-color: #fee2e2;
+    border-color: #ef4444;
+    color: #7f1d1d;
+    font-weight: 600;
+  }
+  .explanation {
+    margin-top: 14px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background-color: #fff1f2;
+    border-left: 4px solid #be123c;
+    font-size: 15px;
+    color: #881337;
+    display: none;
+  }
+  .explanation.visible {
+    display: block;
+  }
+  .status-card {
+    background: #ffffff;
+    padding: 20px 24px;
+    border-radius: 16px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    border: 1px solid #f3e8ff;
+    margin-top: 24px;
+    text-align: center;
+    display: none;
+  }
+  .status-card.visible {
+    display: block;
+  }
+  .status-text {
+    font-size: 16px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 14px;
+  }
+  .status-hint {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background-color: #fef2f2;
+    color: #991b1b;
+    font-size: 15px;
+    font-weight: 600;
+    display: none;
+  }
+  .status-hint.visible {
+    display: block;
+  }
+  .result-card {
+    background: #ffffff;
+    padding: 28px 24px;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(190, 18, 60, 0.14);
+    border: 2px solid #fda4af;
+    margin-top: 28px;
+    text-align: center;
+    display: none;
+  }
+  .result-card.visible {
+    display: block;
+  }
+  .result-banner {
+    font-size: 32px;
+    font-weight: 800;
+    color: #be123c;
+    margin-bottom: 14px;
+  }
+  .progress-wrap {
+    width: 100%;
+    height: 18px;
+    background-color: #f1f5f9;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #be123c, #22c55e);
+    width: 0%;
+    transition: width 0.5s ease;
+  }
+  .result-details {
+    text-align: left;
+    background: #f8fafc;
+    padding: 16px 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    font-size: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .grade-badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 6px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+  .grade-5 { background-color: #16a34a; }
+  .grade-4 { background-color: #0284c7; }
+  .grade-3 { background-color: #d97706; }
+  .grade-2 { background-color: #dc2626; }
+  .result-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+  .btn-copy {
+    background-color: #16a34a;
+    color: #ffffff;
+    border: none;
+    padding: 14px 28px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+  .btn-copy:hover {
+    background-color: #15803d;
+  }
+  .btn-retry {
+    background-color: #7e22ce;
+    color: #ffffff;
+    border: none;
+    padding: 14px 28px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+  .btn-retry:hover {
+    background-color: #6b21a8;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header-card">
+    <div class="subject-badge">ТРИЗ и траблшутинг</div>
+    <h1>Тест: «Как решать нестандартные задачи»</h1>
+  </div>
+
+  <div class="login-card">
+    <input type="text" id="studentName" placeholder="Фамилия и имя ученика" autocomplete="off">
+    <button type="button" class="btn-primary" id="startBtn">Начать тест</button>
+  </div>
+
+  <div id="questionsContainer"></div>
+
+  <div class="status-card" id="statusCard">
+    <div class="status-text" id="statusText">Пройдено вопросов: 0 из 0</div>
+    <button type="button" class="btn-primary" id="checkBtn">Проверить и показать результат</button>
+    <div class="status-hint" id="statusHint"></div>
+  </div>
+
+  <div class="result-card" id="resultCard">
+    <div class="result-banner" id="resultBanner">0 из 0 (0%)</div>
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <div class="result-details" id="resultDetails"></div>
+    <div class="result-actions">
+      <button type="button" class="btn-copy" id="copyBtn">Скопировать результат для отправки</button>
+      <button type="button" class="btn-retry" id="retryBtn">Перерешать тест</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var STORAGE_KEY = "TRIZ_TROUBLESHOOTING_MECHANICS_CLEAN_V5";
+
+  var questions = [
+  {
+    "q": "1. Чем сильное решение в ТРИЗ отличается от обычного компромисса?",
+    "options": [
+      "А) Компромисс распределяет потери поровну между элементами системы, а сильное решение выносит их во внешнюю среду",
+      "Б) Компромисс заставляет чем-то пожертвовать ради уступки, а сильное решение обостряет противоречие и снимает его полностью без потерь",
+      "В) Компромисс работает только на уровне свойств объекта, а сильное решение требует изменения структуры всей надсистемы",
+      "Г) Компромисс даёт быстрый тактический эффект, а сильное решение всегда требует полной замены принципа действия"
+    ],
+    "correct": 1,
+    "explanation": "При компромиссе мы идём на уступки и теряем в качестве. Сильное решение не сглаживает конфликт, а обостряет его и находит выход, при котором выполняются оба требования."
+  },
+  {
+    "q": "2. Какая система в ТРИЗ считается по-настоящему «идеальной»?",
+    "options": [
+      "А) Та, у которой самый высокий запас надёжности и минимум сбоев за весь срок работы",
+      "Б) Та, которая сама подстраивается под любые внешние изменения без дополнительной настройки",
+      "В) Та, которой физически вообще нет, но её полезная функция при этом выполняется без затрат",
+      "Г) Та, в которой каждый элемент выполнен из самых лёгких и долговечных материалов"
+    ],
+    "correct": 2,
+    "explanation": "Любой носитель функции — это затраты на его создание, обслуживание и место. Идеальный предел — когда самой системы нет, а нужный результат есть."
+  },
+  {
+    "q": "3. Что траблшутинг добавляет к классическому понятию идеальности при работе с нетехническими задачами?",
+    "options": [
+      "А) Обязательную защиту от внешнего противодействия и полное исключение побочных рисков",
+      "Б) Требование, чтобы нужные функции выполнялись качественно, мгновенно и сразу в большом объёме",
+      "В) Снижение порога сложности для исполнителей и полную прозрачность всех этапов процесса",
+      "Г) Возможность легко переносить найденный принцип на другие задачи без доработок"
+    ],
+    "correct": 1,
+    "explanation": "В нетехнических задачах мало просто убрать затраты. Важно, чтобы задача решалась быстро, без потери качества и попутно закрывала сразу несколько полезных целей."
+  },
+  {
+    "q": "4. Кого или что лучше всего выбрать на роль «Х-элемента», когда мы формулируем Идеальный конечный результат (ИКР)?",
+    "options": [
+      "А) Специализированный внешний модуль, который легко встроить в существующий процесс",
+      "Б) Сам «вредный» элемент, который мешает, или бесплатный ресурс, который уже есть рядом",
+      "В) Наиболее управляемый узел системы, способный контролировать остальные элементы",
+      "Г) Самый надёжный и предсказуемый компонент системы, проверенный на практике"
+    ],
+    "correct": 1,
+    "explanation": "ИКР строится по принципу «проблема решает себя сама». Лучше всего, если нужную работу бесплатно сделает сам источник помех или то, что уже есть в системе."
+  },
+  {
+    "q": "5. В каком порядке обычно пробуют разрешить противоречие, когда объект должен быть одновременно «А» и «не-А»?",
+    "options": [
+      "А) Сначала развести требования во времени, затем в пространстве, а если не выходит — в отношениях или на другом уровне системы",
+      "Б) Сначала изменить свойства надсистемы, затем заменить вещественные элементы и только потом менять режим работы во времени",
+      "В) Сначала добавить промежуточный буфер, затем перевернуть процесс наоборот и в конце настроить обратную связь",
+      "Г) Сначала усилить контроль над параметрами, затем перераспределить функции между узлами и зафиксировать новое состояние"
+    ],
+    "correct": 0,
+    "explanation": "Классика ТРИЗ предлагает проверять выходы по порядку: разделить свойства во времени (сейчас одно, потом другое), в пространстве (здесь одно, там другое) или в отношениях."
+  },
+  {
+    "q": "6. Что значит разрешить противоречие «в отношениях (воздействиях)»?",
+    "options": [
+      "А) Передать конфликтную функцию от одного элемента системы другому, чтобы снять нагрузку",
+      "Б) Менять поведение объекта в зависимости от фазы процесса или цикла работы",
+      "В) Сделать так, чтобы для одного воздействия объект проявлял одно свойство, а для другого — противоположное",
+      "Г) Разделить объект на две функциональные зоны с разными физическими характеристиками"
+    ],
+    "correct": 2,
+    "explanation": "Разрешение в отношениях означает, что одно и то же состояние работает по-разному для разных воздействий — например, барьер «открыт» для полезного потока, но «закрыт» для вредного."
+  },
+  {
+    "q": "7. В чём суть перевода задачи на устранение «человеческого фактора» в техническую плоскость?",
+    "options": [
+      "А) Ввести понятную систему стимулов и ограничений, чтобы нарушать порядок стало невыгодно",
+      "Б) Изменить саму конструкцию или механику процесса так, чтобы совершить ошибку стало физически невозможно",
+      "В) Установить средства фиксации и сигнальные индикаторы, которые сразу сообщают о любом отклонении",
+      "Г) Упростить правила работы и снабдить каждый этап наглядными подсказками для исполнителя"
+    ],
+    "correct": 1,
+    "explanation": "Внешний контроль и стимулы не дают стопроцентной гарантии, потому что внимание человека ограничено. Техническое решение («защита от дурака») делает ошибку невозможной на уровне самой механики."
+  },
+  {
+    "q": "8. Почему в ТРИЗ не спешат решать проблемы с помощью датчиков, электроники и сложной автоматизации?",
+    "options": [
+      "А) Потому что датчики требуют новых затрат, усложняют систему и часто просто автоматизируют старый беспорядок",
+      "Б) Потому что техническая автоматика плохо адаптируется к нестабильным внешним условиям",
+      "В) Потому что автоматизация снижает гибкость системы и усложняет её перенастройку под новые задачи",
+      "Г) Потому что любое электронное устройство вносит в систему больше погрешностей, чем простая механика"
+    ],
+    "correct": 0,
+    "explanation": "Датчики и контроллеры — это новые расходы и лишние подсистемы. Идеальное решение обходится без них, меняя сам принцип работы за счёт того, что уже есть."
+  },
+  {
+    "q": "9. Что такое «информационные ресурсы» системы при поиске решения?",
+    "options": [
+      "А) Только заранее накопленные данные, параметры настройки и описания работы системы",
+      "Б) Любые подсказки, которые система сама отдаёт через звук, тепло, свет, форму или побочные продукты",
+      "В) Внешние справочные сведения, статистические модели и данные о поведении похожих систем",
+      "Г) Свободные интервалы между последовательными тактами или фазами рабочего цикла"
+    ],
+    "correct": 1,
+    "explanation": "Информационный ресурс — это всё, что само рассказывает о состоянии процесса без установки специальных приборов: например, звук, цвет, вибрация или температура."
+  },
+  {
+    "q": "10. Как работает приём «обратить вред в пользу»?",
+    "options": [
+      "А) Мы ставим надёжный барьер от помехи, а потери перекрываем за счёт резервного запаса системы",
+      "Б) Мы пережидаем пик негативного воздействия и запускаем процесс, когда система стабилизируется",
+      "В) Мы не боремся с помехой или внешним давлением, а используем их энергию как бесплатный двигатель для достижения цели",
+      "Г) Мы переводим вредное воздействие на соседний участок системы, где оно нанесёт меньше ущерба"
+    ],
+    "correct": 2,
+    "explanation": "Это принцип айкидо: любая помеха, ограничение или внешнее давление рассматриваются не как препятствие, а как бесплатный ресурс, который работает на наш результат."
+  },
+  {
+    "q": "11. Как звучит главный парадокс идеального управления качеством в системе?",
+    "options": [
+      "А) «Чем выше точность измерительного узла, тем больше мелких отклонений он начинает фиксировать»",
+      "Б) «Тот, кто отвечает за устранение сбоя, становится напрямую заинтересован в том, чтобы сбой вообще не возникал»",
+      "В) «Чем чаще проводится выборочная проверка, тем ниже устойчивость основного процесса»",
+      "Г) «Надёжность системы растёт, если полностью убрать промежуточные контрольные точки»"
+    ],
+    "correct": 1,
+    "explanation": "Когда выгода элемента или исполнителя привязана не к числу устранённых сбоев, а к длительности бесперебойной работы, система сама начинает предотвращать дефекты."
+  },
+  {
+    "q": "12. Зачем в «методе парадоксов» придумывать сразу 10–20 парадоксальных формулировок для одной и той же проблемы?",
+    "options": [
+      "А) Чтобы разделить формулировки по разным направлениям и отобрать наиболее реалистичную путём сравнения",
+      "Б) Чтобы отбросить привычные шаблоны, увидеть идеальный ответ с разных сторон и вызвать управляемое озарение",
+      "В) Чтобы показать всю глубину противоречия и обосновать необходимость кардинальной перестройки системы",
+      "Г) Чтобы проверить, какая из формулировок лучше согласуется с законами развития систем"
+    ],
+    "correct": 1,
+    "explanation": "Один парадокс может показаться тупиком, но десяток формулировок под разными углами объёмно описывают нужное решение — и мозг сам находит выход (управляемый инсайт)."
+  },
+  {
+    "q": "13. Какую частую ошибку делают новички, когда строят парадоксы по формуле «Чем хуже, тем лучше»?",
+    "options": [
+      "А) Составляют «антипарадокс» по типу «Чем лучше, тем хуже», который просто описывает обычную проблему",
+      "Б) Берут ресурсы из надсистемы вместо того, чтобы искать их внутри самой конфликтной пары",
+      "В) Пытаются сразу разрешить противоречие во времени, забывая проверить пространство",
+      "Г) Слишком рано начинают оценивать ресурсоёмкость и сложность реализации идеи"
+    ],
+    "correct": 0,
+    "explanation": "Фраза вроде «чем лучше контроль, тем хуже скорость» — это антипарадокс, он никуда не ведёт. Настоящий парадокс требует: «чем хуже исходные условия, тем лучше наш результат»."
+  },
+  {
+    "q": "14. Зачем при решении задач полезно подниматься с уровня системы на уровень «надсистемы»?",
+    "options": [
+      "А) Потому что внутри самой системы ресурсы всегда жёстко ограничены её текущей конструкцией",
+      "Б) Потому что в надсистеме уже есть готовые потоки, каналы и процессы, которые могут выполнить нужную функцию за нас",
+      "В) Потому что изменение надсистемы не затрагивает внутреннюю структуру самой системы",
+      "Г) Потому что законы развития начинают работать только при переходе на более высокий уровень"
+    ],
+    "correct": 1,
+    "explanation": "В надсистеме уже идут готовые процессы и движутся потоки. Использовать эти внешние ресурсы гораздо проще и дешевле, чем строить новые механизмы внутри системы с нуля."
+  },
+  {
+    "q": "15. Чем «Мозговой штурм по ИКР» выгоднее обычного мозгового штурма?",
+    "options": [
+      "А) В нём не участвуют узкие специалисты, чтобы их опыт не мешал выдвигать смелые гипотезы",
+      "Б) Он сразу задаёт чёткий ориентир на идеальный результат и отсекает слабые, компромиссные идеи",
+      "В) В нём участники жёстко делятся на тех, кто генерирует варианты, и тех, кто их критикует",
+      "Г) На проверку каждой выдвинутой гипотезы выделяется строго фиксированный интервал времени"
+    ],
+    "correct": 1,
+    "explanation": "Обычный штурм генерирует гору сырых идей, в которой легко утонуть. Штурм по ИКР работает как компас: мы сразу целимся в идеал и проверяем идеи через ресурсы."
+  },
+  {
+    "q": "16. Какая главная задача стоит перед профильным экспертом во время совместной работы с траблшутером?",
+    "options": [
+      "А) Сразу отсеивать нереалистичные идеи, чтобы не тратить время на их проверку",
+      "Б) Предложить готовый проверенный шаблон из стандартной практики своей области",
+      "В) Точно отвечать на вопросы и давать фактуру, не скатываясь в критику, чтобы помочь выйти за рамки привычных шаблонов",
+      "Г) Следить за логикой обсуждения и фиксировать все высказанные по ходу работы гипотезы"
+    ],
+    "correct": 2,
+    "explanation": "Эксперт глубоко знает устройство объекта, но часто сам является пленником профессиональных стереотипов. Его роль — давать точные факты, пока траблшутер ведёт поиск к прорыву."
+  },
+  {
+    "q": "17. Что в методологии траблшутинга означает принцип «довести решение до железа»?",
+    "options": [
+      "А) Обязательно изготовить физический прототип или собрать действующую модель объекта",
+      "Б) Продумать все детали и снять все препятствия так, чтобы идею можно было запустить в работу без доработок",
+      "В) Подтвердить принцип действия строгими расчётами и проверкой на новизну",
+      "Г) Проверить совместимость найденного принципа со всеми смежными подсистемами"
+    ],
+    "correct": 1,
+    "explanation": "Красивая идея без проработки деталей остаётся абстракцией. «Довести до железа» — значит продумать механику реализации до мелочей, чтобы всё сработало чисто и без сбоев."
+  },
+  {
+    "q": "18. Как траблшутер поступает, если найденное сильное решение тянет за собой неприятные побочные эффекты?",
+    "options": [
+      "А) Отказывается от идеи и возвращается к более спокойному компромиссу",
+      "Б) Относится к каждому побочному эффекту как к новой задаче и решает её теми же инструментами",
+      "В) Добавляет в систему буферный элемент, который компенсирует возникшие отклонения",
+      "Г) Снижает интенсивность основного воздействия, чтобы уменьшить проявление побочного эффекта"
+    ],
+    "correct": 1,
+    "explanation": "Любое смелое изменение системы порождает вторичные задачи. Это нормальный рабочий процесс: мы просто берём каждую новую проблему и решаем её до конца."
+  },
+  {
+    "q": "19. Почему приём «бартер задач» (когда решатели обмениваются своими проблемами) работает так эффективно?",
+    "options": [
+      "А) Включается эффект соревнования и желание быстрее найти более точный ответ",
+      "Б) Решая чужую задачу, человек не скован страхом, грузом ответственности и привычными запретами её владельца",
+      "В) Взгляд со стороны позволяет автоматически проверить идею на скрытые логические ошибки",
+      "Г) Не нужно погружаться в привычные ограничения системы, можно сразу переходить к синтезу"
+    ],
+    "correct": 1,
+    "explanation": "Владельца задачи часто парализуют инерция мышления и убеждение «так нельзя». Сторонние решатели этих ограничений не испытывают и легко находят смелый выход."
+  },
+  {
+    "q": "20. В чём смысл совета «не влюбляйтесь в свои решения слишком рано»?",
+    "options": [
+      "А) Первая пришедшая в голову идея почти всегда содержит скрытое противоречие",
+      "Б) Даже если решение уже кажется удачным, стоит сделать ещё шаг к идеалу и свести затраты к нулю",
+      "В) Для любой задачи всегда нужно доводить до финала не меньше нескольких равнозначных вариантов",
+      "Г) Оценивать качество найденного принципа можно только после его проверки в реальных условиях"
+    ],
+    "correct": 1,
+    "explanation": "Когда найдено хорошее решение, велик соблазн остановиться. Но траблшутер задаёт вопрос: «А как сделать так, чтобы это происходило вообще само собой и без затрат?»"
+  }
+];
+
+  var state = {
+    started: false,
+    finished: false,
+    studentName: "",
+    answers: {},
+    finishedAt: "",
+    attempt: 1
+  };
+
+  var studentInput = document.getElementById("studentName");
+  var startBtn = document.getElementById("startBtn");
+  var questionsContainer = document.getElementById("questionsContainer");
+  var statusCard = document.getElementById("statusCard");
+  var statusText = document.getElementById("statusText");
+  var checkBtn = document.getElementById("checkBtn");
+  var statusHint = document.getElementById("statusHint");
+  var resultCard = document.getElementById("resultCard");
+  var resultBanner = document.getElementById("resultBanner");
+  var progressBar = document.getElementById("progressBar");
+  var resultDetails = document.getElementById("resultDetails");
+  var copyBtn = document.getElementById("copyBtn");
+  var retryBtn = document.getElementById("retryBtn");
+
+  function loadState() {
+    try {
+      var saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        var parsed = JSON.parse(saved);
+        if (parsed && typeof parsed === "object") {
+          state = parsed;
+          if (!state.attempt) state.attempt = 1;
+        }
+      }
+    } catch (e) {}
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  function updateStatusBar() {
+    if (!state.started || state.finished) {
+      statusCard.classList.remove("visible");
+      return;
+    }
+    var answeredCount = Object.keys(state.answers).length;
+    var total = questions.length;
+    var remaining = total - answeredCount;
+    statusCard.classList.add("visible");
+    if (remaining === 0) {
+      statusText.textContent = "Все вопросы пройдены (" + answeredCount + " из " + total + "). Можно подводить итоги!";
+    } else {
+      statusText.textContent = "Пройдено вопросов: " + answeredCount + " из " + total + " (осталось: " + remaining + ")";
+    }
+  }
+
+  function renderQuestions() {
+    questionsContainer.innerHTML = "";
+    resultBanner.textContent = "0 из " + questions.length + " (0%)";
+    for (var i = 0; i < questions.length; i++) {
+      var item = questions[i];
+      var card = document.createElement("div");
+      card.className = "question-card" + (!state.started ? " locked" : "");
+      card.id = "q-card-" + i;
+
+      var title = document.createElement("div");
+      title.className = "question-title";
+      title.textContent = item.q;
+      card.appendChild(title);
+
+      var optsWrap = document.createElement("div");
+      optsWrap.className = "options-list";
+
+      var hasAnswer = state.answers.hasOwnProperty(i);
+      var chosenIdx = hasAnswer ? state.answers[i] : -1;
+
+      for (var j = 0; j < item.options.length; j++) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.textContent = item.options[j];
+        btn.disabled = !state.started || state.finished || hasAnswer;
+
+        if (hasAnswer) {
+          if (j === item.correct) {
+            btn.classList.add("correct");
+          } else if (j === chosenIdx) {
+            btn.classList.add("wrong");
+          }
+        }
+
+        (function(qIndex, optIndex) {
+          btn.addEventListener("click", function() {
+            handleAnswer(qIndex, optIndex);
+          });
+        })(i, j);
+
+        optsWrap.appendChild(btn);
+      }
+
+      card.appendChild(optsWrap);
+
+      var exp = document.createElement("div");
+      exp.className = "explanation" + (hasAnswer ? " visible" : "");
+      exp.textContent = "Пояснение: " + item.explanation;
+      card.appendChild(exp);
+
+      questionsContainer.appendChild(card);
+    }
+    updateStatusBar();
+  }
+
+  function handleAnswer(qIndex, optIndex) {
+    if (!state.started || state.finished || state.answers.hasOwnProperty(qIndex)) {
+      return;
+    }
+    state.answers[qIndex] = optIndex;
+    saveState();
+
+    var card = document.getElementById("q-card-" + qIndex);
+    card.classList.remove("unanswered-highlight");
+    var buttons = card.querySelectorAll(".option-btn");
+    var correctIdx = questions[qIndex].correct;
+
+    for (var j = 0; j < buttons.length; j++) {
+      buttons[j].disabled = true;
+      if (j === correctIdx) {
+        buttons[j].classList.add("correct");
+      } else if (j === optIndex) {
+        buttons[j].classList.add("wrong");
+      }
+    }
+
+    var exp = card.querySelector(".explanation");
+    exp.classList.add("visible");
+
+    statusHint.classList.remove("visible");
+    updateStatusBar();
+
+    if (Object.keys(state.answers).length === questions.length) {
+      finishTest();
+    }
+  }
+
+  function getMissingQuestions() {
+    var missing = [];
+    for (var i = 0; i < questions.length; i++) {
+      if (!state.answers.hasOwnProperty(i)) {
+        missing.push(i + 1);
+      }
+    }
+    return missing;
+  }
+
+  checkBtn.addEventListener("click", function() {
+    if (!state.started || state.finished) return;
+    var missing = getMissingQuestions();
+    if (missing.length > 0) {
+      statusHint.textContent = "Пройдены не все вопросы! Осталось ответить на №: " + missing.join(", ") + ". Прокрутите вверх, они подсвечены красной рамкой.";
+      statusHint.classList.add("visible");
+      var firstMissingIdx = missing[0] - 1;
+      for (var i = 0; i < questions.length; i++) {
+        var c = document.getElementById("q-card-" + i);
+        if (!state.answers.hasOwnProperty(i)) {
+          c.classList.add("unanswered-highlight");
+        } else {
+          c.classList.remove("unanswered-highlight");
+        }
+      }
+      var targetCard = document.getElementById("q-card-" + firstMissingIdx);
+      if (targetCard && targetCard.scrollIntoView) {
+        targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      return;
+    }
+    statusHint.classList.remove("visible");
+    finishTest();
+  });
+
+  function calculateGrade(percent) {
+    if (percent >= 85) return { num: 5, text: "5 (Отлично)", cls: "grade-5" };
+    if (percent >= 70) return { num: 4, text: "4 (Хорошо)", cls: "grade-4" };
+    if (percent >= 50) return { num: 3, text: "3 (Удовлетворительно)", cls: "grade-3" };
+    return { num: 2, text: "2 (Неудовлетворительно)", cls: "grade-2" };
+  }
+
+  function finishTest() {
+    state.finished = true;
+    if (!state.finishedAt) {
+      var now = new Date();
+      state.finishedAt = now.toLocaleString("ru-RU");
+    }
+    saveState();
+    updateStatusBar();
+    startBtn.textContent = "Тест завершён";
+    showResults();
+  }
+
+  function showResults() {
+    var correctCount = 0;
+    for (var i = 0; i < questions.length; i++) {
+      if (state.answers[i] === questions[i].correct) {
+        correctCount++;
+      }
+    }
+    var total = questions.length;
+    var percent = Math.round((correctCount / total) * 100);
+    var grade = calculateGrade(percent);
+
+    resultBanner.textContent = correctCount + " из " + total + " (" + percent + "%)";
+    progressBar.style.width = percent + "%";
+
+    resultDetails.innerHTML =
+      "<div><strong>Ученик:</strong> " + escapeHtml(state.studentName) + "</div>" +
+      "<div><strong>Попытка:</strong> № " + state.attempt + "</div>" +
+      "<div><strong>Результат:</strong> " + correctCount + " из " + total + " (" + percent + "%)</div>" +
+      "<div><strong>Оценка:</strong> <span class='grade-badge " + grade.cls + "'>" + grade.text + "</span></div>" +
+      "<div><strong>Время завершения:</strong> " + escapeHtml(state.finishedAt) + "</div>";
+
+    resultCard.classList.add("visible");
+    if (resultCard.scrollIntoView) {
+      resultCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }
+
+  function resetTest() {
+    state.finished = false;
+    state.answers = {};
+    state.finishedAt = "";
+    state.attempt = (state.attempt || 1) + 1;
+    saveState();
+
+    resultCard.classList.remove("visible");
+    statusHint.classList.remove("visible");
+    progressBar.style.width = "0%";
+    startBtn.textContent = "Тест начат";
+
+    renderQuestions();
+    var firstCard = document.getElementById("q-card-0");
+    if (firstCard && firstCard.scrollIntoView) {
+      firstCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  startBtn.addEventListener("click", function() {
+    if (state.started) return;
+    var name = studentInput.value.trim();
+    if (!name) {
+      alert("Пожалуйста, введите фамилию и имя перед началом теста.");
+      studentInput.focus();
+      return;
+    }
+    state.started = true;
+    state.studentName = name;
+    saveState();
+
+    studentInput.disabled = true;
+    startBtn.disabled = true;
+    startBtn.textContent = "Тест начат";
+
+    renderQuestions();
+  });
+
+  retryBtn.addEventListener("click", function() {
+    resetTest();
+  });
+
+  copyBtn.addEventListener("click", function() {
+    var correctCount = 0;
+    for (var i = 0; i < questions.length; i++) {
+      if (state.answers[i] === questions[i].correct) {
+        correctCount++;
+      }
+    }
+    var total = questions.length;
+    var percent = Math.round((correctCount / total) * 100);
+    var grade = calculateGrade(percent);
+
+    var report =
+      "Тест: «Как решать нестандартные задачи» (ТРИЗ и траблшутинг)\n" +
+      "Ученик: " + state.studentName + "\n" +
+      "Попытка: № " + state.attempt + "\n" +
+      "Результат: " + correctCount + " из " + total + " (" + percent + "%)\n" +
+      "Оценка: " + grade.text + "\n" +
+      "Время: " + state.finishedAt;
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(report).then(function() {
+        copyBtn.textContent = "Результат скопирован!";
+        setTimeout(function() {
+          copyBtn.textContent = "Скопировать результат для отправки";
+        }, 2500);
+      });
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = report;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      copyBtn.textContent = "Результат скопирован!";
+      setTimeout(function() {
+        copyBtn.textContent = "Скопировать результат для отправки";
+      }, 2500);
+    }
+  });
+
+  loadState();
+  if (state.started) {
+    studentInput.value = state.studentName;
+    studentInput.disabled = true;
+    startBtn.disabled = true;
+    startBtn.textContent = state.finished ? "Тест завершён" : "Тест начат";
+  }
+  renderQuestions();
+  if (state.finished) {
+    showResults();
+  }
+})();
+</script>
+
+</body>
+</html>
