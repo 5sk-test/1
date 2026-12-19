@@ -12,7 +12,7 @@
       color: #1f2937;
       overflow: hidden;
       width: 100vw;
-      height: 100vh;
+      height: 100dvh;
     }
     #gameCanvas {
       display: block;
@@ -24,8 +24,8 @@
       position: fixed;
       top: 50%;
       left: 50%;
-      width: 14px;
-      height: 14px;
+      width: 12px;
+      height: 12px;
       transform: translate(-50%, -50%);
       border: 2px solid rgba(255, 255, 255, 0.9);
       border-radius: 50%;
@@ -33,51 +33,60 @@
       box-shadow: 0 0 6px rgba(0,0,0,0.6);
       z-index: 10;
     }
+
+    /* Компактная верхняя панель */
     .hud-top {
       position: fixed;
-      top: 10px;
-      left: 10px;
-      right: 10px;
-      background: rgba(255, 255, 255, 0.95);
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(8px);
-      padding: 10px 14px;
-      border-radius: 16px;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+      padding: 6px 10px;
+      border-radius: 14px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.2);
       z-index: 20;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 5px;
     }
     .mission-line {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       color: #1e3a8a;
       background: #eff6ff;
-      padding: 6px 10px;
-      border-radius: 10px;
-      border-left: 4px solid #2563eb;
-      line-height: 1.35;
+      padding: 4px 8px;
+      border-radius: 8px;
+      border-left: 3px solid #2563eb;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .hud-row {
       display: flex;
-      flex-wrap: wrap;
       gap: 6px;
       justify-content: space-between;
       align-items: center;
     }
     .badges {
       display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      flex: 1;
     }
+    .badges::-webkit-scrollbar { display: none; }
     .badge {
-      padding: 4px 9px;
+      padding: 3px 8px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
       background: #f3f4f6;
       color: #4b5563;
       border: 1px solid #d1d5db;
+      white-space: nowrap;
+      flex-shrink: 0;
       transition: all 0.25s;
     }
     .badge.done {
@@ -95,49 +104,56 @@
       background: #111827;
       color: #fbbf24;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 14px;
+      font-size: 12px;
       font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 10px;
-      letter-spacing: 0.5px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     @keyframes pulse {
       0%, 100% { transform: scale(1); }
       50% { transform: scale(1.06); }
     }
+
+    /* Кнопка действия над джойстиком */
     .prompt-banner {
       position: fixed;
-      bottom: 115px;
+      bottom: 126px;
       left: 50%;
       transform: translateX(-50%);
       background: rgba(17, 24, 39, 0.95);
       color: #fff;
-      padding: 14px 22px;
-      border-radius: 18px;
+      padding: 10px 16px;
+      border-radius: 16px;
       display: flex;
       align-items: center;
-      gap: 14px;
-      box-shadow: 0 8px 28px rgba(0,0,0,0.45);
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
       z-index: 25;
-      max-width: 92vw;
+      max-width: 94vw;
+      font-size: 14px;
     }
     .prompt-banner.hidden { display: none; }
     .btn-primary {
       background: #2563eb;
       color: #fff;
       border: none;
-      padding: 11px 18px;
-      border-radius: 12px;
-      font-size: 15px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
     }
     .btn-primary:active { transform: scale(0.96); }
+
+    /* Нижняя панель управления */
     .controls-bottom {
       position: fixed;
-      bottom: 16px;
-      left: 16px;
-      right: 16px;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
@@ -146,16 +162,16 @@
     }
     .dpad {
       display: grid;
-      grid-template-columns: repeat(3, 54px);
-      grid-template-rows: repeat(2, 54px);
-      gap: 6px;
+      grid-template-columns: repeat(3, 46px);
+      grid-template-rows: repeat(2, 46px);
+      gap: 5px;
       pointer-events: auto;
     }
     .ctrl-btn {
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.85);
       border: 1px solid rgba(0,0,0,0.15);
-      border-radius: 14px;
-      font-size: 20px;
+      border-radius: 12px;
+      font-size: 18px;
       font-weight: 700;
       color: #111827;
       display: flex;
@@ -166,14 +182,20 @@
     }
     .ctrl-btn:active { background: #dbeafe; }
     .hint-box {
-      background: rgba(255,255,255,0.92);
-      padding: 8px 12px;
-      border-radius: 12px;
-      font-size: 12px;
+      background: rgba(255,255,255,0.85);
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 11px;
       color: #374151;
-      max-width: 220px;
+      max-width: 170px;
       text-align: right;
     }
+
+    @media (max-width: 600px) {
+      .hint-box { display: none; }
+    }
+
+    /* Модальные окна */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -182,16 +204,16 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
       z-index: 50;
     }
     .modal-overlay.hidden { display: none; }
     .modal-card {
       background: #fff;
       width: 100%;
-      max-width: 480px;
-      border-radius: 24px;
-      padding: 24px;
+      max-width: 460px;
+      border-radius: 22px;
+      padding: 20px;
       box-shadow: 0 20px 40px rgba(0,0,0,0.4);
       user-select: text;
       -webkit-user-select: text;
@@ -200,39 +222,41 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
-    .modal-header h2 { font-size: 20px; }
+    .modal-header h2 { font-size: 18px; }
     .btn-close {
       background: #f3f4f6;
       border: none;
-      padding: 8px 14px;
+      padding: 7px 12px;
       border-radius: 10px;
       font-weight: 600;
+      font-size: 13px;
       cursor: pointer;
     }
     .pill {
       display: inline-block;
       background: #eff6ff;
       color: #1d4ed8;
-      padding: 4px 12px;
+      padding: 4px 10px;
       border-radius: 999px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .math-eq {
-      font-size: 28px;
+      font-size: 26px;
       font-weight: 700;
-      margin: 10px 0 16px;
+      margin: 8px 0 14px;
     }
     .input-row {
       display: flex;
-      gap: 10px;
+      gap: 8px;
     }
     .input-row input {
       flex: 1;
-      padding: 12px 14px;
+      min-width: 0;
+      padding: 10px 12px;
       font-size: 18px;
       border: 2px solid #d1d5db;
       border-radius: 12px;
@@ -240,19 +264,19 @@
     }
     .input-row input:focus { border-color: #2563eb; }
     .feedback {
-      margin-top: 12px;
+      margin-top: 10px;
       font-weight: 600;
-      font-size: 15px;
-      min-height: 22px;
+      font-size: 14px;
+      min-height: 20px;
     }
     .potato-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin: 16px 0;
+      gap: 10px;
+      margin: 14px 0;
     }
     .potato {
-      height: 80px;
+      height: 72px;
       border-radius: 50% 45% 48% 52%;
       background: #78350f;
       display: flex;
@@ -260,7 +284,7 @@
       justify-content: center;
       color: #fff;
       font-weight: 700;
-      font-size: 14px;
+      font-size: 13px;
       cursor: pointer;
       transition: background 0.2s, transform 0.1s;
     }
@@ -268,31 +292,31 @@
     .book-text {
       background: #fefce8;
       border: 1px solid #fde047;
-      padding: 14px;
-      border-radius: 14px;
-      line-height: 1.5;
-      margin-bottom: 14px;
-      font-size: 15px;
+      padding: 12px;
+      border-radius: 12px;
+      line-height: 1.45;
+      margin-bottom: 12px;
+      font-size: 14px;
     }
     .quiz-opt {
       display: block;
       width: 100%;
       text-align: left;
-      padding: 12px 14px;
+      padding: 11px 12px;
       margin-bottom: 8px;
       border-radius: 12px;
       border: 1px solid #d1d5db;
       background: #f9fafb;
-      font-size: 15px;
+      font-size: 14px;
       cursor: pointer;
     }
     .quiz-opt:hover { background: #eff6ff; border-color: #93c5fd; }
     .escort-track {
       background: #e5e7eb;
-      height: 24px;
+      height: 22px;
       border-radius: 999px;
       overflow: hidden;
-      margin: 16px 0;
+      margin: 14px 0;
     }
     .escort-fill {
       background: #10b981;
@@ -300,7 +324,6 @@
       width: 0%;
       transition: width 0.2s;
     }
-    /* Start Screen Overlay */
     .start-screen {
       position: fixed;
       inset: 0;
@@ -309,22 +332,22 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 16px;
       z-index: 60;
     }
     .start-screen.hidden { display: none; }
     .start-card {
       background: #fff;
-      max-width: 440px;
+      max-width: 420px;
       width: 100%;
-      border-radius: 26px;
-      padding: 28px 24px;
+      border-radius: 24px;
+      padding: 24px 20px;
       text-align: center;
       box-shadow: 0 24px 48px rgba(0,0,0,0.45);
     }
-    .start-icon { font-size: 52px; margin-bottom: 10px; }
-    .start-card h1 { font-size: 24px; margin-bottom: 12px; color: #111827; }
-    .start-card p { font-size: 16px; line-height: 1.5; color: #374151; margin-bottom: 22px; }
+    .start-icon { font-size: 46px; margin-bottom: 8px; }
+    .start-card h1 { font-size: 21px; margin-bottom: 10px; color: #111827; }
+    .start-card p { font-size: 15px; line-height: 1.45; color: #374151; margin-bottom: 20px; }
   </style>
 </head>
 <body>
@@ -332,31 +355,30 @@
 <canvas id="gameCanvas"></canvas>
 <div class="crosshair"></div>
 
-<!-- Стартовое окно с кратким заданием -->
 <div class="start-screen" id="startScreen">
   <div class="start-card">
     <div class="start-icon">📡❌</div>
     <h1>У Максима отключился интернет!</h1>
     <p>Чтобы включить Wi-Fi роутер, обойди квартиру и выполни все 4 задания на скорость: реши уроки, помой картошку, почитай книжку и приведи брата домой.</p>
-    <button class="btn-primary" style="width:100%; font-size:17px; padding:14px;" id="startGameBtn">Начать и запустить таймер</button>
+    <button class="btn-primary" style="width:100%; font-size:16px; padding:13px;" id="startGameBtn">Начать и запустить таймер</button>
   </div>
 </div>
 
-<div class="hud-top">
+<div class="hud-top" id="hudTop">
   <div class="mission-line">
-    📡 Интернет отключён! Выполни все 4 дела по квартире, чтобы включить Wi-Fi роутер.
+    📡 Выполни все 4 дела, чтобы включить Wi-Fi роутер!
   </div>
   <div class="hud-row">
     <div class="badges">
-      <span class="badge" id="b-math">1. Математика</span>
+      <span class="badge" id="b-math">1. Уроки</span>
       <span class="badge" id="b-potato">2. Картошка</span>
       <span class="badge" id="b-book">3. Книжка</span>
-      <span class="badge" id="b-brother">4. Брат домой</span>
-      <span class="badge" id="b-router">5. Wi-Fi роутер</span>
+      <span class="badge" id="b-brother">4. Брат</span>
+      <span class="badge" id="b-router">5. Wi-Fi</span>
     </div>
-    <div style="display:flex; align-items:center; gap:8px;">
+    <div style="display:flex; align-items:center; gap:6px;">
       <span class="timer-pill" id="timerDisplay">⏱ 00:00</span>
-      <span style="font-weight:700; font-size:13px;" id="progressText">0/5</span>
+      <span style="font-weight:700; font-size:12px;" id="progressText">0/5</span>
     </div>
   </div>
 </div>
@@ -376,7 +398,7 @@
     <button class="ctrl-btn" data-key="right">▶</button>
   </div>
   <div class="hint-box">
-    Иди к цветным предметам в комнатах и нажимай кнопку действия!
+    Води пальцем по экрану, чтобы осматриваться!
   </div>
 </div>
 
@@ -415,7 +437,6 @@ function drawRoundRect(c, x, y, w, h, r) {
   c.closePath();
 }
 
-// Timer logic
 let gameStarted = false;
 let gameFinished = false;
 let startTime = 0;
@@ -434,7 +455,6 @@ document.getElementById('startGameBtn').addEventListener('click', () => {
   startTime = Date.now();
 });
 
-// 1 = Стена, 0 = Пол
 const map = [
   [1,1,1,1,1,1,1,1,1,1,1,1],
   [1,0,0,0,0,1,0,0,0,0,0,1],
@@ -572,7 +592,7 @@ function checkProximity() {
   const banner = document.getElementById('promptBanner');
   if (found && document.getElementById('modalOverlay').classList.contains('hidden')) {
     document.getElementById('promptLabel').textContent = `${found.icon} ${found.title}`;
-    document.getElementById('interactBtn').textContent = state[found.id] ? 'Выполнено ✓' : found.btn;
+    document.getElementById('interactBtn').textContent = state[found.id] ? 'Готово ✓' : found.btn;
     banner.classList.remove('hidden');
   } else {
     banner.classList.add('hidden');
@@ -604,7 +624,7 @@ function openTask(id) {
   if (id === 'math') {
     modalTitle.textContent = '📐 Тетрадь по математике';
     if (state.math) {
-      modalBody.innerHTML = '<p style="font-size:16px;color:#059669;font-weight:700;">Все 3 примера уже решены! Отличная работа.</p>';
+      modalBody.innerHTML = '<p style="font-size:15px;color:#059669;font-weight:700;">Все 3 примера уже решены! Отличная работа.</p>';
       return;
     }
     const problems = [
@@ -620,7 +640,7 @@ function openTask(id) {
         <div class="pill">Пример ${step + 1} из ${problems.length}</div>
         <div class="math-eq">${cur.q}</div>
         <div class="input-row">
-          <input type="number" id="mathInput" placeholder="Введи ответ..." inputmode="numeric" />
+          <input type="number" id="mathInput" placeholder="Ответ..." inputmode="numeric" />
           <button class="btn-primary" id="mathCheckBtn">Проверить</button>
         </div>
         <div class="feedback" id="mathFeedback"></div>
@@ -646,7 +666,7 @@ function openTask(id) {
             else {
               state.math = true;
               updateHUD();
-              modalBody.innerHTML = '<p style="font-size:18px;color:#059669;font-weight:700;">Уроки сделаны! Тетрадь закрыта.</p>';
+              modalBody.innerHTML = '<p style="font-size:16px;color:#059669;font-weight:700;">Уроки сделаны! Тетрадь закрыта.</p>';
             }
           }, 550);
         } else {
@@ -666,12 +686,12 @@ function openTask(id) {
   else if (id === 'potato') {
     modalTitle.textContent = '🥔 Кухня: Помыть картошку';
     if (state.potato) {
-      modalBody.innerHTML = '<p style="font-size:16px;color:#059669;font-weight:700;">Вся картошка блестит от чистоты!</p>';
+      modalBody.innerHTML = '<p style="font-size:15px;color:#059669;font-weight:700;">Вся картошка блестит от чистоты!</p>';
       return;
     }
     const dirt = [3, 3, 3, 3, 3, 3];
     modalBody.innerHTML = `
-      <p style="margin-bottom:8px;">Нажимай на каждую картофелину 3 раза, чтобы отмыть её от земли:</p>
+      <p style="margin-bottom:8px;font-size:14px;">Нажимай на каждую картофелину 3 раза, чтобы отмыть её:</p>
       <div class="potato-grid" id="potatoGrid"></div>
     `;
     const grid = document.getElementById('potatoGrid');
@@ -690,7 +710,7 @@ function openTask(id) {
           state.potato = true;
           updateHUD();
           setTimeout(() => {
-            modalBody.innerHTML = '<p style="font-size:18px;color:#059669;font-weight:700;">Отлично! Картошка вымыта для ужина.</p>';
+            modalBody.innerHTML = '<p style="font-size:16px;color:#059669;font-weight:700;">Отлично! Картошка вымыта для ужина.</p>';
           }, 400);
         }
       });
@@ -701,14 +721,14 @@ function openTask(id) {
   else if (id === 'book') {
     modalTitle.textContent = '📖 Чтение: Приключения капитана';
     if (state.book) {
-      modalBody.innerHTML = '<p style="font-size:16px;color:#059669;font-weight:700;">Глава прочитана, вопрос пройден!</p>';
+      modalBody.innerHTML = '<p style="font-size:15px;color:#059669;font-weight:700;">Глава прочитана, вопрос пройден!</p>';
       return;
     }
     modalBody.innerHTML = `
       <div class="book-text">
         «Старый маяк на мысе Горн светил сквозь густой туман. Капитан посмотрел на компас: стрелка уверенно показывала на северо-восток, где за скалами скрывалась тихая бухта».
       </div>
-      <p style="font-weight:600; margin-bottom:10px;">Куда показывала стрелка компаса?</p>
+      <p style="font-weight:600; margin-bottom:8px;font-size:14px;">Куда показывала стрелка компаса?</p>
       <button class="quiz-opt" data-ok="0">На юго-запад</button>
       <button class="quiz-opt" data-ok="1">На северо-восток</button>
       <button class="quiz-opt" data-ok="0">Прямо на юг</button>
@@ -720,7 +740,7 @@ function openTask(id) {
         if (btn.dataset.ok === '1') {
           state.book = true;
           updateHUD();
-          modalBody.innerHTML = '<p style="font-size:18px;color:#059669;font-weight:700;">Верно! Книжка прочитана.</p>';
+          modalBody.innerHTML = '<p style="font-size:16px;color:#059669;font-weight:700;">Верно! Книжка прочитана.</p>';
         } else {
           fb.style.color = '#dc2626';
           fb.textContent = 'Перечитай отрывок внимательнее!';
@@ -730,14 +750,14 @@ function openTask(id) {
   }
 
   else if (id === 'brother') {
-    modalTitle.textContent = '👦 Двор: Забрать младшего брата';
+    modalTitle.textContent = '👦 Двор: Забрать брата';
     if (state.brother) {
-      modalBody.innerHTML = '<p style="font-size:16px;color:#059669;font-weight:700;">Брат уже дома и играет в комнате!</p>';
+      modalBody.innerHTML = '<p style="font-size:15px;color:#059669;font-weight:700;">Брат уже дома и играет в комнате!</p>';
       return;
     }
     let progress = 0;
     modalBody.innerHTML = `
-      <p>Нажимай кнопку «Идти домой», чтобы провести брата с площадки до квартиры:</p>
+      <p style="font-size:14px;">Нажимай кнопку «Идти домой», чтобы провести брата до квартиры:</p>
       <div class="escort-track"><div class="escort-fill" id="escortFill"></div></div>
       <button class="btn-primary" style="width:100%;" id="walkBrotherBtn">Идти домой (0%)</button>
     `;
@@ -752,7 +772,7 @@ function openTask(id) {
         state.brother = true;
         updateHUD();
         setTimeout(() => {
-          modalBody.innerHTML = '<p style="font-size:18px;color:#059669;font-weight:700;">Ура! Вы с братом благополучно вернулись домой.</p>';
+          modalBody.innerHTML = '<p style="font-size:16px;color:#059669;font-weight:700;">Ура! Вы с братом вернулись домой.</p>';
         }, 350);
       }
     });
@@ -764,7 +784,7 @@ function openTask(id) {
     if (!ready) {
       modalBody.innerHTML = `
         <p style="color:#dc2626; font-weight:700; margin-bottom:8px;">Доступ заблокирован!</p>
-        <p>Сначала выполни все 4 дела: реши математику, помой картошку, почитай книгу и приведи брата домой.</p>
+        <p style="font-size:14px;">Сначала выполни все 4 дела: реши математику, помой картошку, почитай книгу и приведи брата домой.</p>
       `;
       return;
     }
@@ -775,13 +795,13 @@ function openTask(id) {
     state.router = true;
     updateHUD();
     modalBody.innerHTML = `
-      <div style="text-align:center; padding:10px 0;">
-        <div style="font-size:52px; margin-bottom:8px;">📶🎉</div>
-        <h3 style="color:#059669; font-size:22px; margin-bottom:8px;">Интернет включён!</h3>
-        <div style="background:#fef3c7; border:2px solid #f59e0b; border-radius:14px; padding:12px; margin:12px 0; font-size:18px; font-weight:800; color:#92400e;">
+      <div style="text-align:center; padding:8px 0;">
+        <div style="font-size:46px; margin-bottom:6px;">📶🎉</div>
+        <h3 style="color:#059669; font-size:20px; margin-bottom:8px;">Интернет включён!</h3>
+        <div style="background:#fef3c7; border:2px solid #f59e0b; border-radius:12px; padding:10px; margin:10px 0; font-size:17px; font-weight:800; color:#92400e;">
           ⏱ Твоё время: ${finalTimeStr}
         </div>
-        <p style="font-size:15px; line-height:1.45; margin-bottom:16px;">Максим выполнил все дела по дому, привёл брата, и роутер загорелся зелёным!</p>
+        <p style="font-size:14px; line-height:1.4; margin-bottom:14px;">Максим выполнил все дела по дому, привёл брата, и роутер загорелся зелёным!</p>
         <button class="btn-primary" style="width:100%;" onclick="location.reload()">Попробовать побить рекорд</button>
       </div>
     `;
@@ -793,7 +813,6 @@ let timeTick = 0;
 function render() {
   timeTick += 0.06;
 
-  // Update timer HUD
   if (gameStarted && !gameFinished) {
     document.getElementById('timerDisplay').textContent = '⏱ ' + formatTime(Date.now() - startTime);
   }
@@ -819,14 +838,17 @@ function render() {
 
   const w = canvas.width;
   const h = canvas.height;
+  const isPortrait = h > w;
 
   ctx.fillStyle = '#f1f5f9';
   ctx.fillRect(0, 0, w, h / 2);
   ctx.fillStyle = '#cbd5e1';
   ctx.fillRect(0, h / 2, w, h / 2);
 
-  const fov = Math.PI / 3;
-  const numRays = Math.min(w, 360);
+  // Адаптивный угол обзора и масштаб стен для вертикального телефона!
+  const fov = isPortrait ? (Math.PI / 2.25) : (Math.PI / 3);
+  const wallScale = isPortrait ? (w * 0.85) : (h * 0.95);
+  const numRays = Math.min(w, 320);
   const stripWidth = w / numRays;
   const zBuffer = new Array(numRays);
 
@@ -856,7 +878,7 @@ function render() {
     const correctedDist = dist * Math.cos(rayAngle - player.angle);
     zBuffer[i] = correctedDist;
 
-    const wallHeight = Math.min(h * 1.6, h / Math.max(correctedDist, 0.1));
+    const wallHeight = Math.min(h * 1.15, wallScale / Math.max(correctedDist, 0.25));
     const top = (h - wallHeight) / 2;
 
     ctx.fillStyle = side === 0 ? '#64748b' : '#475569';
@@ -874,14 +896,14 @@ function render() {
     while (spriteAngle < -Math.PI) spriteAngle += Math.PI * 2;
     while (spriteAngle > Math.PI) spriteAngle -= Math.PI * 2;
 
-    if (Math.abs(spriteAngle) < fov * 0.75 && st.dist > 0.35) {
+    if (Math.abs(spriteAngle) < fov * 0.72 && st.dist > 0.35) {
       const screenX = (0.5 + spriteAngle / fov) * w;
       const rayIdx = Math.floor((screenX / w) * numRays);
       if (rayIdx >= 0 && rayIdx < numRays && zBuffer[rayIdx] < st.dist) {
         continue;
       }
 
-      const spriteSize = Math.min(h * 0.72, (h / st.dist) * 0.62);
+      const spriteSize = Math.min(wallScale * 0.68, (wallScale / st.dist) * 0.62);
       const bob = Math.sin(timeTick + st.x) * (spriteSize * 0.04);
       const centerY = h / 2 + spriteSize * 0.12 + bob;
       const isDone = state[st.id];
@@ -890,71 +912,72 @@ function render() {
       const boxW = spriteSize * 0.78;
       const boxH = spriteSize * 0.45;
       ctx.fillStyle = activeColor;
-      drawRoundRect(ctx, screenX - boxW / 2, centerY, boxW, boxH, 12);
+      drawRoundRect(ctx, screenX - boxW / 2, centerY, boxW, boxH, 10);
       ctx.fill();
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 2.5;
       ctx.strokeStyle = '#ffffff';
       ctx.stroke();
 
-      const badgeR = Math.max(12, spriteSize * 0.28);
+      const badgeR = Math.max(11, spriteSize * 0.28);
       const badgeY = centerY - badgeR * 1.1;
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
       ctx.arc(screenX, badgeY, badgeR, 0, Math.PI * 2);
       ctx.fill();
-      ctx.lineWidth = 4;
+      ctx.lineWidth = 3.5;
       ctx.strokeStyle = activeColor;
       ctx.stroke();
 
-      ctx.font = `${Math.max(14, Math.floor(badgeR * 1.15))}px sans-serif`;
+      ctx.font = `${Math.max(13, Math.floor(badgeR * 1.15))}px sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(isDone ? '✅' : st.icon, screenX, badgeY);
 
       if (st.dist < 7.0) {
-        ctx.font = `700 ${Math.max(11, Math.floor(spriteSize * 0.12))}px sans-serif`;
+        ctx.font = `700 ${Math.max(10, Math.floor(spriteSize * 0.12))}px sans-serif`;
         const labelText = st.title;
-        const tw = ctx.measureText(labelText).width + 14;
+        const tw = ctx.measureText(labelText).width + 12;
         ctx.fillStyle = 'rgba(17, 24, 39, 0.88)';
-        drawRoundRect(ctx, screenX - tw / 2, badgeY - badgeR - 26, tw, 22, 8);
+        drawRoundRect(ctx, screenX - tw / 2, badgeY - badgeR - 23, tw, 20, 7);
         ctx.fill();
         ctx.fillStyle = '#ffffff';
-        ctx.fillText(labelText, screenX, badgeY - badgeR - 15);
+        ctx.fillText(labelText, screenX, badgeY - badgeR - 13);
       }
     }
   }
 
-  // Мини-карта под верхней панелью
-  const mmSize = 8;
-  const mmX = w - map[0].length * mmSize - 14;
-  const mmY = 98;
-  ctx.fillStyle = 'rgba(255,255,255,0.92)';
-  ctx.fillRect(mmX - 4, mmY - 4, map[0].length * mmSize + 8, map.length * mmSize + 8);
+  // Компактная мини-карта (меньше на телефоне)
+  const mmSize = isPortrait ? 5.5 : 8;
+  const hudBottom = document.getElementById('hudTop').offsetHeight + 14;
+  const mmX = w - map[0].length * mmSize - 12;
+  const mmY = hudBottom;
+  ctx.fillStyle = 'rgba(255,255,255,0.88)';
+  ctx.fillRect(mmX - 3, mmY - 3, map[0].length * mmSize + 6, map.length * mmSize + 6);
 
   for (let y = 0; y < map.length; y++) {
     for (let x = 0; x < map[0].length; x++) {
       ctx.fillStyle = map[y][x] === 1 ? '#334155' : '#f1f5f9';
-      ctx.fillRect(mmX + x * mmSize, mmY + y * mmSize, mmSize - 1, mmSize - 1);
+      ctx.fillRect(mmX + x * mmSize, mmY + y * mmSize, mmSize - 0.8, mmSize - 0.8);
     }
   }
   for (const st of stations) {
     ctx.fillStyle = state[st.id] ? '#10b981' : st.color;
     ctx.beginPath();
-    ctx.arc(mmX + st.x * mmSize, mmY + st.y * mmSize, 3.2, 0, Math.PI * 2);
+    ctx.arc(mmX + st.x * mmSize, mmY + st.y * mmSize, isPortrait ? 2.4 : 3.2, 0, Math.PI * 2);
     ctx.fill();
   }
   const px = mmX + player.x * mmSize;
   const py = mmY + player.y * mmSize;
   ctx.strokeStyle = '#111827';
-  ctx.lineWidth = 1.5;
+  ctx.lineWidth = 1.4;
   ctx.beginPath();
   ctx.moveTo(px, py);
-  ctx.lineTo(px + Math.cos(player.angle) * 10, py + Math.sin(player.angle) * 10);
+  ctx.lineTo(px + Math.cos(player.angle) * (mmSize * 1.3), py + Math.sin(player.angle) * (mmSize * 1.3));
   ctx.stroke();
 
   ctx.fillStyle = '#111827';
   ctx.beginPath();
-  ctx.arc(px, py, 3, 0, Math.PI * 2);
+  ctx.arc(px, py, isPortrait ? 2.3 : 3, 0, Math.PI * 2);
   ctx.fill();
 
   requestAnimationFrame(render);
